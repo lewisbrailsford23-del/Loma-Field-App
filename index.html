@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loma Field">
+<meta name="theme-color" content="#0E141A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Loma Field Assistant</title>
+<meta name="claude:search" content="A field-service pocket app for an engineer servicing Loma inspection equipment (metal detectors, check-weighers, X-ray). You pick a machine type then model, and get calculators (PEC length, coil gap, reject timing), tap-by-tap setup guides, a fault finder that maps symptoms to likely circuit boards and fixes, and a searchable van parts list. Dark, glove-friendly mobile UI; works like an offline home-screen app.">
+
+<style>
+:root{
+  --bg:#0E141A;--surface:#161E26;--surface-2:#1D2832;--surface-3:#273441;
+  --line:#2B3845;--line-strong:#3A4A59;
+  --text:#F3F7FA;--text-2:#AEBCC9;--text-3:#7C8B99;
+  --accent:#FF7A1A;--accent-press:#E0640A;--accent-ink:#140A02;
+  --accent-tint:rgba(255,122,26,.14);--accent-line:rgba(255,122,26,.42);
+  --ok:#37C98A;--ok-tint:rgba(55,201,138,.16);--warn:#F6B23A;--warn-tint:rgba(246,178,58,.16);
+  --alert:#FF5C63;--alert-tint:rgba(255,92,99,.16);--info:#4CB4F0;--info-tint:rgba(76,180,240,.16);
+  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --font-data:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;
+  --fs-display:3rem;--fs-h1:1.5rem;--fs-h2:1.1875rem;--fs-lg:1.0625rem;--fs-body:1rem;
+  --fs-sm:.875rem;--fs-label:.8125rem;--fs-meta:.75rem;
+  --lh-tight:1.15;--lh-snug:1.35;--lh-body:1.5;
+  --fw-reg:400;--fw-med:500;--fw-semi:600;--fw-bold:700;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:26px;--r-pill:999px;
+  --sh-1:0 1px 2px rgba(0,0,0,.45);--sh-2:0 6px 18px rgba(0,0,0,.40);--sh-3:0 14px 34px rgba(0,0,0,.50);
+  --bevel:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.35);
+  --bevel-in:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04);
+  --touch-min:52px;--touch-big:60px;--tabbar-h:68px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --focus:0 0 0 3px var(--bg),0 0 0 5px var(--accent);--ease:cubic-bezier(.2,.7,.3,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+h1,h2,h3,h4,p{margin:0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:var(--fs-body);
+  line-height:var(--lh-body);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+.mono{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.app{min-height:100%;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin-inline:auto;position:relative;overflow:hidden}
+.well{--well-size:44px;flex:none;width:var(--well-size);height:var(--well-size);display:grid;place-items:center;
+  border-radius:calc(var(--well-size)*.3);background:linear-gradient(180deg,var(--surface-3),var(--surface-2));
+  border:1px solid var(--line);box-shadow:var(--bevel);color:var(--text);font-size:calc(var(--well-size)*.46);line-height:1;
+  transition:box-shadow .12s var(--ease),background .15s var(--ease)}
+.well--lg{--well-size:56px}.well--xl{--well-size:68px}
+.view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:var(--sp-4) var(--sp-4) calc(var(--tabbar-h) + var(--sp-6))}
+.view>*+*{margin-top:var(--sp-4)}
+.appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--sp-3);
+  padding:calc(var(--safe-top) + var(--sp-3)) var(--sp-4) var(--sp-3);background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid var(--line)}
+.appbar__titles{min-width:0}
+.appbar__title{font-size:var(--fs-h1);font-weight:var(--fw-bold);letter-spacing:-.01em;line-height:var(--lh-tight);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar__sub{margin-top:2px;font-size:var(--fs-sm);color:var(--text-2);font-weight:var(--fw-reg)}
+.back{flex:none;width:var(--touch-min);height:var(--touch-min);display:grid;place-items:center;border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--surface-2);color:var(--text);font-size:1.4rem;cursor:pointer;box-shadow:var(--bevel)}
+.back:active{background:var(--surface-3);box-shadow:var(--bevel-in)}
+.group-label{font-size:var(--fs-label);font-weight:var(--fw-semi);color:var(--text-2);padding:var(--sp-2) var(--sp-1) 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.tile{display:flex;flex-direction:column;gap:var(--sp-3);min-height:118px;padding:var(--sp-4);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);
+  transition:transform .09s var(--ease),border-color .15s var(--ease)}
+.tile:active{transform:scale(.975);border-color:var(--accent-line)}.tile:active .well{box-shadow:var(--bevel-in)}
+.tile__title{font-size:var(--fs-h2);font-weight:var(--fw-semi);margin-top:auto}
+.tile__desc{font-size:var(--fs-sm);color:var(--text-2)}
+.list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--touch-min);padding:var(--sp-3) var(--sp-4);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-align:left;color:inherit;cursor:pointer;
+  box-shadow:var(--sh-1);transition:border-color .15s var(--ease),background .12s var(--ease)}
+.row:active{background:var(--surface-2);border-color:var(--accent-line)}.row:active .well{box-shadow:var(--bevel-in)}
+.row__text{min-width:0;flex:1}
+.row__title{font-size:var(--fs-lg);font-weight:var(--fw-med);line-height:var(--lh-snug)}
+.row__meta{margin-top:3px;font-size:var(--fs-sm);color:var(--text-2);display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.row__chev{flex:none;color:var(--text-3);font-size:1.5rem;line-height:1}
+.typecards{display:flex;flex-direction:column;gap:var(--sp-3)}
+.typecard{display:flex;align-items:center;gap:var(--sp-4);width:100%;min-height:96px;padding:var(--sp-4) var(--sp-5);
+  background:radial-gradient(130% 100% at 100% 0%,var(--surface-2),var(--surface) 60%);border:1px solid var(--line);
+  border-radius:var(--r-xl);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-2);
+  transition:transform .09s var(--ease),border-color .15s var(--ease)}
+.typecard:active{transform:scale(.985);border-color:var(--accent-line)}.typecard:active .well{box-shadow:var(--bevel-in)}
+.typecard__body{flex:1;min-width:0}
+.typecard__name{font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.01em}
+.typecard__count{margin-top:2px;font-size:var(--fs-sm);color:var(--text-2)}
+.typecard__code{font-family:var(--font-data);font-size:var(--fs-meta);font-weight:var(--fw-bold);letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:var(--r-sm);padding:4px 8px}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.modelcard{display:flex;flex-direction:column;gap:var(--sp-3);min-height:112px;padding:var(--sp-4);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);
+  transition:transform .09s var(--ease),border-color .15s var(--ease)}
+.modelcard:active{transform:scale(.975);border-color:var(--accent-line)}
+.modelcard__name{font-size:var(--fs-lg);font-weight:var(--fw-semi);margin-top:auto}
+.modelcard__code{font-family:var(--font-data);font-size:var(--fs-meta);color:var(--text-2)}
+.trail{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-sm);color:var(--text-2)}
+.trail__sep{color:var(--text-3)}.trail__now{color:var(--text);font-weight:var(--fw-med)}
+.segment{display:flex;gap:4px;padding:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md)}
+.segment__btn{flex:1;min-height:48px;border:none;border-radius:10px;background:transparent;color:var(--text-2);font:inherit;
+  font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease)}
+.segment__btn[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:var(--sh-1)}
+.field{display:block}.field+.field{margin-top:var(--sp-4)}
+.field__label{display:block;font-size:var(--fs-label);font-weight:var(--fw-med);color:var(--text-2);margin-bottom:var(--sp-2)}
+.control{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--touch-big);padding:0 var(--sp-4);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-md);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.control input,.control textarea{flex:1;width:100%;min-width:0;border:none;background:none;color:var(--text);font:inherit;
+  font-size:1.125rem;font-weight:var(--fw-med);padding:var(--sp-3) 0;outline:none}
+.control input[type=number]{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.control textarea{resize:none;line-height:var(--lh-snug)}
+.control input::placeholder,.control textarea::placeholder{color:var(--text-3);font-weight:var(--fw-reg)}
+.control__unit{color:var(--text-2);font-size:var(--fs-body);font-weight:var(--fw-med)}
+.field__hint{margin-top:var(--sp-2);font-size:var(--fs-sm);color:var(--text-3);line-height:var(--lh-snug)}
+.result{padding:var(--sp-5);background:radial-gradient(120% 120% at 0% 0%,var(--accent-tint),transparent 55%),var(--surface);
+  border:1px solid var(--accent-line);border-radius:var(--r-lg);box-shadow:var(--sh-2)}
+.result+.result{margin-top:var(--sp-3)}
+.result__label{font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--accent)}
+.result__value{display:flex;align-items:baseline;gap:var(--sp-2);margin-top:var(--sp-1);font-family:var(--font-data);
+  font-size:var(--fs-display);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
+.result__unit{font-size:1.25rem;font-weight:var(--fw-med);color:var(--text-2)}
+.result__work{margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);font-family:var(--font-data);
+  font-size:var(--fs-sm);color:var(--text-2)}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:var(--sp-4);padding:var(--sp-4) 0;border-bottom:1px solid var(--line)}
+.step:first-child{padding-top:0}.step:last-child{border-bottom:none}
+.step__num{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:var(--r-sm);background:var(--accent);
+  color:var(--accent-ink);font-family:var(--font-data);font-size:var(--fs-body);font-weight:var(--fw-bold);box-shadow:var(--bevel)}
+.step__body{padding-top:4px}.step__text{font-size:var(--fs-lg);line-height:var(--lh-body)}.step__text b{font-weight:var(--fw-semi)}
+.fblock{padding:var(--sp-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1)}
+.fblock+.fblock{margin-top:var(--sp-3)}
+.fblock__key{font-size:var(--fs-label);font-weight:var(--fw-semi);color:var(--text-2);margin-bottom:var(--sp-2)}
+.fblock__text{font-size:var(--fs-lg);line-height:var(--lh-body)}
+.fblock--alert{border-color:var(--alert);background:linear-gradient(180deg,var(--alert-tint),transparent 60%),var(--surface)}
+.refmeta{font-size:var(--fs-sm);color:var(--text-3)}
+.refline{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-2) 0;border-top:1px solid var(--line)}
+.reflabel{font-size:var(--fs-sm);color:var(--text-2)}
+.refval{font-family:var(--font-data);font-weight:var(--fw-bold);color:var(--accent);font-size:var(--fs-lg);text-align:right}
+.refaccept{margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--info);line-height:var(--lh-snug)}
+.note--star{border-color:var(--warn)}
+.search{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--touch-big);padding:0 var(--sp-4);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:var(--r-md)}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.search__icon{color:var(--text-3);font-size:1.25rem;flex:none}
+.search input{flex:1;min-width:0;border:none;background:none;color:var(--text);font:inherit;font-size:var(--fs-lg);padding:var(--sp-3) 0;outline:none}
+.search input::placeholder{color:var(--text-3)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-meta);font-weight:var(--fw-semi);line-height:1;
+  padding:6px 10px;border-radius:var(--r-pill);background:var(--surface-3);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
+.pill--board{background:var(--accent-tint);color:var(--accent);border-color:var(--accent-line)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot--ok{background:var(--ok)}.dot--warn{background:var(--warn)}.dot--alert{background:var(--alert)}
+.partno{font-family:var(--font-data);color:var(--text);letter-spacing:.02em}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;gap:var(--sp-1);
+  padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + var(--safe-bottom));
+  background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:saturate(140%) blur(16px);
+  -webkit-backdrop-filter:saturate(140%) blur(16px);border-top:1px solid var(--line)}
+.tab{flex:1;min-height:var(--touch-min);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:none;background:none;color:var(--text-3);font:inherit;font-size:var(--fs-meta);font-weight:var(--fw-med);cursor:pointer;
+  border-radius:var(--r-md);transition:color .15s var(--ease)}
+.tab__ico{width:40px;height:32px;display:grid;place-items:center;border-radius:10px;font-size:1.35rem;
+  transition:background .15s var(--ease),color .15s var(--ease)}
+.tab[aria-current="page"]{color:var(--accent)}.tab[aria-current="page"] .tab__ico{background:var(--accent-tint);color:var(--accent)}
+.fab{position:absolute;right:var(--sp-4);bottom:calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-4));z-index:45;width:64px;height:64px;
+  border:none;border-radius:20px;background:linear-gradient(180deg,var(--accent),var(--accent-press));color:var(--accent-ink);
+  font-size:2rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:var(--sh-3),var(--bevel);transition:transform .09s var(--ease)}
+.fab:active{transform:scale(.94);box-shadow:var(--sh-2),var(--bevel-in)}
+.offline{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-2);font-size:var(--fs-sm);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--touch-big);padding:0 var(--sp-5);
+  border-radius:var(--r-md);border:1px solid transparent;font:inherit;font-size:var(--fs-lg);font-weight:var(--fw-semi);cursor:pointer;
+  transition:transform .08s var(--ease),background .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn--primary{background:var(--accent);color:var(--accent-ink);box-shadow:var(--sh-1)}.btn--primary:active{background:var(--accent-press)}
+.btn--block{width:100%}
+.note{font-size:var(--fs-sm);color:var(--text-3);line-height:var(--lh-snug);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4)}
+.note b{color:var(--warn)}
+.empty{text-align:center;color:var(--text-3);font-size:var(--fs-sm);padding:var(--sp-6) var(--sp-4)}
+.toast{position:absolute;left:50%;bottom:calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-5));transform:translateX(-50%);
+  background:var(--ok);color:#06231a;font-weight:var(--fw-semi);font-size:var(--fs-sm);padding:10px 16px;border-radius:var(--r-pill);
+  z-index:60;box-shadow:var(--sh-2);opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar" id="appbar"></header>
+  <main class="view" id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+  <button class="fab" id="fab" style="display:none"></button>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const TYPES = [
+  {code:'MD', name:'Metal Detector', icon:'🧲', models:[
+    {code:'IQ4', name:'IQ4', desc:'Current head', forms:true},
+    {code:'IQ3+ST', name:'IQ3+ST', desc:'Search head', forms:true},
+    {code:'IQ3ST', name:'IQ3ST', desc:'Search head', forms:true},
+  ]},
+  {code:'CW', name:'Check-Weigher', icon:'⚖️', models:[
+    {code:'CW3S', name:'CW3S Compact', desc:'< 3 kg'},
+    {code:'CW3-1500L', name:'CW3 1500L', desc:'to 1.5 kg'},
+    {code:'CW3-6000M', name:'CW3 6000M', desc:'to 6 kg'},
+    {code:'CW3-12000H', name:'CW3 12000H', desc:'to 12 kg'},
+    {code:'CW3-60000', name:'CW3 60000 SHW', desc:'to 60 kg'},
+  ]},
+  {code:'XR', name:'X-Ray', icon:'📡', models:[
+    {code:'X4', name:'X4', desc:'Earlier gen'},
+    {code:'X5C', name:'X5C', desc:'Compact'},
+    {code:'X5', name:'X5', desc:'Core inline'},
+  ]},
+  {code:'CB', name:'Combination', icon:'🧩', models:[
+    {code:'CW3-IQ4', name:'CW3 + IQ4', desc:'Checkweigher + MD', forms:true},
+    {code:'X5-CW', name:'X5 + Checkweigh', desc:'X-ray + checkweigher'},
+  ]},
+];
+const FORMS = ['Conveyor','Pipeline','Free-Fall','Waferthin'];
+
+const CALCS = [
+  {id:'pec', name:'PEC Length', types:['MD'], pec:true},
+  {id:'mfz', name:'Metal-free zone', types:['MD'],
+    fields:[{k:'ap',label:'Aperture size',unit:'mm',v:150}],
+    compute:v=>[
+      {label:'Fixed metal clearance',value:(v.ap*1.5),unit:'mm',work:`${v.ap} × 1.5 = ${v.ap*1.5} mm`},
+      {label:'Moving metal clearance',value:(v.ap*3),unit:'mm',work:`${v.ap} × 3.0 = ${v.ap*3} mm`},
+    ]},
+  {id:'thru', name:'Throughput', types:['CW','MD','XR'],
+    fields:[{k:'bs',label:'Belt speed',unit:'m/min',v:30},{k:'p',label:'Pack pitch',unit:'mm',v:250}],
+    compute:v=>[{label:'Pack rate',value:v.p? Math.round(v.bs*1000/v.p):0,unit:'packs/min',
+      work:`${v.bs} × 1000 ÷ ${v.p} = ${v.p?Math.round(v.bs*1000/v.p):0} packs/min`}]},
+  {id:'pitch', name:'Minimum pack pitch', types:['CW','MD','XR'],
+    fields:[{k:'len',label:'Pack length',unit:'mm',v:180},{k:'gap',label:'Minimum gap',unit:'mm',v:70}],
+    compute:v=>[{label:'Minimum pitch',value:v.len+v.gap,unit:'mm',work:`${v.len} + ${v.gap} = ${v.len+v.gap} mm`}]},
+  {id:'rejd', name:'Reject delay', types:['MD','XR','CW'],
+    fields:[{k:'d',label:'Detect → reject distance',unit:'mm',v:600},{k:'bs',label:'Belt speed',unit:'m/min',v:30}],
+    compute:v=>{const mms=v.bs*1000/60;return [{label:'Reject delay',value:mms?+(v.d/mms).toFixed(2):0,unit:'s',
+      work:`${v.bs} m/min = ${Math.round(mms)} mm/s → ${v.d} ÷ ${Math.round(mms)} = ${mms?+(v.d/mms).toFixed(2):0} s`}]}},
+  {id:'rejw', name:'Reject dwell', types:['MD','XR','CW'],
+    fields:[{k:'len',label:'Pack length',unit:'mm',v:180},{k:'m',label:'Clearance margin',unit:'mm',v:120},{k:'bs',label:'Belt speed',unit:'m/min',v:30}],
+    compute:v=>{const mms=v.bs*1000/60;return [{label:'Reject dwell',value:mms?+((v.len+v.m)/mms).toFixed(2):0,unit:'s',
+      work:`(${v.len} + ${v.m}) ÷ ${Math.round(mms)} mm/s = ${mms?+((v.len+v.m)/mms).toFixed(2):0} s`}]}},
+];
+
+const GUIDES = [
+  {id:'pec', name:'Set up PEC Lengths', meta:'10 steps', steps:[
+    'Enter the Service Password (from Loma).',
+    'Press <b>Set Up</b>, then the <b>Metal Detector</b> icon.',
+    'Read the nameplate inside the head — or open the PEC calculator.',
+    'Work out PEC Length: Rx distance + PEC-to-side-of-head.',
+    'Press the <b>Conveyor</b> icon.',
+    'Press <b>PEC enable</b>, then the <b>PEC length</b> box.',
+    'Enter the length and press the <b>tick</b>.',
+    'Press the <b>back arrow</b>, then the <b>tick</b> to save.',
+    'Next: set the IQ4 Head-to-PEC distance.',
+    'Goto → Set Up → CW3 icon → Service → Settings → enter PEC distance.',
+  ]},
+  {id:'sw', name:'Load software to a board', meta:'coming soon'},
+  {id:'cal', name:'Run an auto-calibration', meta:'coming soon'},
+];
+
+const FAULTS_SEED = [
+  {id:'nodetect', title:"Won't detect metal", board:'Rx board',
+    symptom:'Passes test pieces with no detection, sensitivity set correctly.',
+    likely:'Rx (receiver) board — then check the Tx board if Rx looks healthy.',
+    why:"If coil balance won't settle, the Rx front-end is usually drifting. Confirm on the balance screen under Service.",
+    fix:'Reseat Rx ribbon, check balance, swap Rx board.', part:'rx', alert:true},
+  {id:'randomrej', title:'Random rejects, no product', board:'PEC / timing',
+    symptom:'Reject fires with nothing on the belt.',
+    likely:'PEC sensor or reject timing.',
+    why:'A dirty or misaligned PEC retriggers; or reject delay/dwell set wrong.',
+    fix:'Clean/realign PEC, recheck delay & dwell.', part:'pec'},
+  {id:'blank', title:'Display blank on power-up', board:'PSU board',
+    symptom:'No display, fans may spin.',
+    likely:'PSU board.',
+    why:'Rail voltages out — HMI gets no supply.',
+    fix:'Check rails, swap PSU board.', part:'psu'},
+];
+
+const PARTS = {
+  rx:{name:'Rx Board — IQ4', pn:'812-4471', stock:1, bin:'B2', fits:'IQ4 (all apertures)', note:'Re-balance after fitting. Keep anti-static.', lvl:'ok'},
+  psu:{name:'PSU Board — CW3', pn:'770-2210', stock:2, bin:'A1', fits:'CW3 range', note:'Check rails before swap.', lvl:'ok'},
+  pec:{name:'PEC Sensor', pn:'445-0098', stock:3, bin:'C4', fits:'All conveyors', note:'Align to reflector.', lvl:'ok'},
+  belt:{name:'Conveyor belt 400mm', pn:'991-0400', stock:0, bin:'—', fits:'CW3 / IQ4 conveyor', note:'Order in.', lvl:'alert'},
+};
+const PARTLIST = ['rx','psu','pec','belt'];
+
+const REFS = [
+  {id:'tp-balance', title:'Test Point for Balance', types:['MD'], applies:'IQ4 / IQ4H / IQ3', date:'13/11/2025',
+   blocks:[
+     {machine:'IQ4 + IQ4H', point:'TP7', ground:'The casing', accept:'Balance ~3 V or below after testing'},
+     {machine:'IQ3', point:'TP6', ground:'TP4', accept:'Balance ~3 V or below after testing'},
+   ],
+   noteAll:'Both machines should also be tested with all settings on MAX, including RF Gain.'},
+];
+
+/* ============ PERSISTENCE ============ */
+function loadStore(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+function saveStore(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function allFaults(){return FAULTS_SEED.concat(loadStore('loma_faults'));}
+
+/* ============ STATE + ROUTER ============ */
+let ctx = {type:null, model:null, form:null};
+let stack = [];
+let cur = null;
+
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function go(screen, opts={}, push=true){ if(push && cur) stack.push(cur); cur={screen,opts}; render(); }
+function back(){ if(stack.length){ cur=stack.pop(); render(); } else { tabGo('home'); } }
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
+
+function trailHtml(now){
+  let p=[];
+  if(ctx.type) p.push(ctx.type.name);
+  if(ctx.model) p.push(ctx.model.name);
+  if(ctx.form) p.push(ctx.form);
+  if(now) p.push(`<span class="trail__now">${esc(now)}</span>`);
+  return `<div class="trail">${p.join(' <span class="trail__sep">›</span> ')}</div>`;
+}
+
+/* ============ SCREENS ============ */
+const SCREENS = {
+  home(){
+    appbar('Field Assistant','Pick a machine to start');
+    const typecards = TYPES.map(t=>`
+      <button class="typecard" onclick="pickType('${t.code}')">
+        <div class="well well--xl">${t.icon}</div>
+        <div class="typecard__body"><div class="typecard__name">${t.name}</div>
+        <div class="typecard__count">${t.models.length} models</div></div>
+        <span class="typecard__code">${t.code}</span></button>`).join('');
+    return `${typecards}
+      <div class="offline"><span class="dot dot--ok"></span> Works offline — saved on this phone</div>`;
+  },
+  models(){
+    appbar(ctx.type.name, ctx.type.code==='MD'?'Pick a head':'Pick a model', true);
+    const cards = ctx.type.models.map(m=>`
+      <button class="modelcard" onclick="pickModel('${m.code}')">
+        <div class="well">${ctx.type.icon}</div>
+        <div class="modelcard__name">${m.name}</div>
+        <div class="modelcard__code">${esc(m.desc)}</div></button>`).join('');
+    return `${trailHtml()}<div class="models">${cards}</div>`;
+  },
+  forms(){
+    appbar(ctx.model.name, 'Pick a form factor', true);
+    const cards = FORMS.map(f=>`
+      <button class="modelcard" onclick="pickForm('${f}')">
+        <div class="well">⚙️</div><div class="modelcard__name">${f}</div>
+        <div class="modelcard__code">Form factor</div></button>`).join('');
+    return `${trailHtml()}<div class="models">${cards}</div>`;
+  },
+  hub(){
+    appbar(ctx.model.name, ctx.type.name, true);
+    const areas = [
+      {ic:'🧮',t:'Calculators',d:'Formulas for this model',s:'calcs'},
+      {ic:'📘',t:'Setup Guides',d:'Tap-by-tap',s:'guides'},
+      {ic:'🔧',t:'Fault Finder',d:'Symptom → board → fix',s:'faults'},
+      {ic:'📦',t:'Van Parts',d:'Stock & part numbers',s:'parts'},
+    ];
+    if(ctx.type.code==='MD'||ctx.type.code==='CB') areas.push({ic:'📍',t:'Test Points',d:'Reference notes',s:'refs'});
+    return `${trailHtml()}<div class="tiles">${areas.map(a=>`
+      <button class="tile" onclick="go('${a.s}')"><div class="well well--lg">${a.ic}</div>
+      <div><div class="tile__title">${a.t}</div><div class="tile__desc">${a.d}</div></div></button>`).join('')}</div>`;
+  },
+  calcs(){
+    appbar('Calculators', ctx.model.name, true);
+    const avail = CALCS.filter(c=>c.types.includes(ctx.type.code) || ctx.type.code==='CB');
+    return `${trailHtml('Calculators')}<div class="list">${avail.map(c=>`
+      <button class="row" onclick="go('calc-${c.id}')"><div class="well">🧮</div>
+      <div class="row__text"><div class="row__title">${c.name}</div><div class="row__meta">${c.types.join(' · ')}</div></div>
+      <span class="row__chev">›</span></button>`).join('')}
+      <button class="row" onclick="toast('Coming in the real app')"><div class="well">➕</div>
+      <div class="row__text"><div class="row__title">Add your own formula</div><div class="row__meta">Build a calculator</div></div>
+      <span class="row__chev">›</span></button></div>`;
+  },
+  guides(){
+    appbar('Setup Guides', ctx.model.name, true);
+    return `${trailHtml('Guides')}
+      <div class="search"><span class="search__icon">⌕</span><input placeholder="Search guides…"></div>
+      <div class="list">${GUIDES.map(g=>`
+        <button class="row" onclick="${g.steps?`go('guide-${g.id}')`:`toast('Guide coming soon')`}">
+        <div class="well">📘</div><div class="row__text"><div class="row__title">${g.name}</div>
+        <div class="row__meta">${g.meta}</div></div><span class="row__chev">›</span></button>`).join('')}</div>`;
+  },
+  faults(){
+    appbar('Fault Finder', ctx.model.name, true);
+    fab('＋', ()=>go('fault-new'));
+    const list = allFaults();
+    const rows = list.map(f=>`
+      <button class="row" onclick="go('fault-${f.id}')"><div class="well">⚠️</div>
+      <div class="row__text"><div class="row__title">${esc(f.title)}</div>
+      <div class="row__meta"><span class="pill pill--board">${esc(f.board)}</span>${f.custom?' <span class="pill">yours</span>':''}</div></div>
+      <span class="row__chev">›</span></button>`).join('');
+    return `${trailHtml('Faults')}
+      <div class="search"><span class="search__icon">⌕</span><input placeholder="Search symptom or board…"></div>
+      <div class="list">${rows}</div>`;
+  },
+  parts(){
+    appbar('Van Parts', ctx.model.name, true);
+    fab('＋', ()=>toast('Add part — coming next'));
+    return `${trailHtml('Parts')}
+      <div class="search"><span class="search__icon">⌕</span><input placeholder="Search name or part number…"></div>
+      <div class="list">${PARTLIST.map(k=>{const p=PARTS[k];return `
+        <button class="row" onclick="go('part-${k}')"><div class="well">📦</div>
+        <div class="row__text"><div class="row__title">${p.name}</div>
+        <div class="row__meta"><span class="partno">${p.pn}</span> · <span class="dot dot--${p.lvl}"></span> ${p.stock} in van</div></div>
+        <span class="row__chev">›</span></button>`;}).join('')}</div>`;
+  },
+  refs(){
+    appbar('Test Points', ctx.model.name, true);
+    const avail = REFS.filter(r=>r.types.includes(ctx.type.code) || ctx.type.code==='CB');
+    const rows = avail.length ? avail.map(r=>`
+      <button class="row" onclick="go('ref-${r.id}')"><div class="well">📍</div>
+      <div class="row__text"><div class="row__title">${esc(r.title)}</div>
+      <div class="row__meta">${esc(r.applies)}</div></div><span class="row__chev">›</span></button>`).join('')
+      : `<div class="empty">No reference notes yet.</div>`;
+    return `${trailHtml('Test Points')}
+      <div class="search"><span class="search__icon">⌕</span><input placeholder="Search reference notes…"></div>
+      <div class="list">${rows}</div>`;
+  },
+  more(){
+    appbar('More','Backup & settings');
+    const n = loadStore('loma_faults').length;
+    return `
+      <div class="group-label">Your data</div>
+      <div class="list">
+        <button class="row" onclick="exportData()"><div class="well">⬆️</div><div class="row__text"><div class="row__title">Back up / export</div><div class="row__meta">${n} saved fault${n===1?'':'s'} · downloads a file</div></div><span class="row__chev">›</span></button>
+        <button class="row" onclick="document.getElementById('importFile').click()"><div class="well">⬇️</div><div class="row__text"><div class="row__title">Import / restore</div><div class="row__meta">Load a backup file</div></div><span class="row__chev">›</span></button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(event)">
+      <div class="group-label">About</div>
+      <div class="note">Everything is stored on this phone and works offline once installed. Export now and then to keep a copy, and to move your data to a new phone. Importing your existing notes &amp; parts files comes next.</div>
+      <div class="offline"><span class="dot dot--ok"></span> Offline-ready — installed on this phone</div>`;
+  },
+  'fault-new'(){
+    appbar('Add a fault', ctx.model?ctx.model.name:'', true);
+    const f=(id,label,ph,area)=>`<label class="field"><span class="field__label">${label}</span>
+      <div class="control">${area?`<textarea id="${id}" rows="2" placeholder="${ph}"></textarea>`:`<input id="${id}" placeholder="${ph}">`}</div></label>`;
+    return `${f('nf_title','Fault title',"e.g. Won't detect metal")}
+      ${f('nf_board','Likely board','e.g. Rx board')}
+      ${f('nf_symptom','Symptom','What you saw',true)}
+      ${f('nf_why','Why / how you knew','The tell',true)}
+      ${f('nf_fix','Fix','What sorted it',true)}
+      <button class="btn btn--primary btn--block" onclick="saveFault()">Save fault</button>
+      <div class="note">Saved on this phone. It'll show in Fault Finder straight away.</div>`;
+  },
+};
+
+function saveFault(){
+  const g=id=>document.getElementById(id).value.trim();
+  const title=g('nf_title'); if(!title){toast('Add a title first');return;}
+  const f={id:'c'+Date.now(), title, board:g('nf_board')||'—', symptom:g('nf_symptom'),
+    why:g('nf_why'), fix:g('nf_fix'), likely:g('nf_board')||'', custom:true, machine:ctx.model?ctx.model.name:''};
+  const arr=loadStore('loma_faults'); arr.push(f); saveStore('loma_faults',arr);
+  toast('Fault saved'); back();
+}
+
+function buildCalc(id){
+  const c=CALCS.find(x=>x.id===id); appbar(c.name, ctx.model.name, true);
+  if(c.pec) return buildPec();
+  let html=trailHtml(c.name);
+  html+=c.fields.map(fl=>`<label class="field"><span class="field__label">${fl.label}</span>
+    <div class="control"><input type="number" inputmode="decimal" id="f_${fl.k}" value="${fl.v}" oninput="recalc('${id}')"><span class="control__unit">${fl.unit}</span></div></label>`).join('');
+  html+=`<div id="results"></div>`;
+  setTimeout(()=>recalc(id),0);
+  return html;
+}
+function recalc(id){
+  const c=CALCS.find(x=>x.id===id); const v={};
+  c.fields.forEach(fl=>v[fl.k]=+document.getElementById('f_'+fl.k).value||0);
+  document.getElementById('results').innerHTML=c.compute(v).map(r=>`
+    <div class="result"><div class="result__label">${r.label}</div>
+    <div class="result__value">${r.value}<span class="result__unit">${r.unit}</span></div>
+    <div class="result__work">${r.work}</div></div>`).join('');
+}
+let pecMethod=1;
+function buildPec(){
+  setTimeout(()=>setPec(1),0);
+  return `${trailHtml('PEC Length')}
+    <div class="segment"><button class="segment__btn" id="pm1" aria-selected="true" onclick="setPec(1)">Method 1 · Nameplate</button>
+    <button class="segment__btn" id="pm2" aria-selected="false" onclick="setPec(2)">Method 2 · Aperture</button></div>
+    <div id="pecFields"></div><div id="results"></div><div class="note" id="pecNote"></div>`;
+}
+function setPec(m){
+  pecMethod=m;
+  document.getElementById('pm1').setAttribute('aria-selected',m===1);
+  document.getElementById('pm2').setAttribute('aria-selected',m===2);
+  const F=document.getElementById('pecFields');
+  if(m===1){
+    F.innerHTML=`<label class="field"><span class="field__label">Rx Distance (nameplate)</span>
+      <div class="control"><input type="number" inputmode="decimal" id="f_rx" value="150" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
+      <label class="field"><span class="field__label">PEC to side of head</span>
+      <div class="control"><input type="number" inputmode="decimal" id="f_side" value="90" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>`;
+    document.getElementById('pecNote').innerHTML='Then: Conveyor → PEC enable → PEC length box → enter → tick → back → tick to save.';
+  }else{
+    F.innerHTML=`<label class="field"><span class="field__label">Aperture height</span>
+      <div class="control"><input type="number" inputmode="decimal" id="f_ap" value="200" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
+      <label class="field"><span class="field__label">Coil-gap multiplier</span>
+      <div class="control"><input type="number" inputmode="decimal" step="0.1" id="f_mult" value="0.6" oninput="pecCalc()"><span class="control__unit">×</span></div></label>`;
+    document.getElementById('pecNote').innerHTML='<b>Check:</b> multiplier is ×0.6 or ×0.8 depending on head — confirm for this model, then look up the coil gap in the table.';
+  }
+  pecCalc();
+}
+function pecCalc(){
+  let r;
+  if(pecMethod===1){
+    const rx=+document.getElementById('f_rx').value||0, side=+document.getElementById('f_side').value||0;
+    r={label:'PEC Length',value:rx+side,unit:'mm',work:`${rx} + ${side} = ${rx+side} mm`};
+  }else{
+    const ap=+document.getElementById('f_ap').value||0, mult=+document.getElementById('f_mult').value||0;
+    r={label:'Coil Gap',value:+(ap*mult).toFixed(1),unit:'mm',work:`${ap} × ${mult} = ${+(ap*mult).toFixed(1)} mm`};
+  }
+  document.getElementById('results').innerHTML=`<div class="result"><div class="result__label">${r.label}</div>
+    <div class="result__value">${r.value}<span class="result__unit">${r.unit}</span></div>
+    <div class="result__work">${r.work}</div></div>`;
+}
+function buildGuide(id){
+  const g=GUIDES.find(x=>x.id===id); appbar(g.name, ctx.model.name, true);
+  fab('🧮', ()=>go('calc-pec'));
+  return `${trailHtml('Guide')}<div class="steps">${g.steps.map((s,i)=>`
+    <div class="step"><div class="step__num">${i+1}</div><div class="step__body"><div class="step__text">${s}</div></div></div>`).join('')}</div>`;
+}
+function buildFault(id){
+  const f=allFaults().find(x=>x.id===id);
+  if(!f) return `<div class="empty">Fault not found.</div>`;
+  appbar(f.title, ctx.model?ctx.model.name:'', true);
+  const p=f.part?PARTS[f.part]:null;
+  const blk=(k,v)=>v?`<div class="fblock"><div class="fblock__key">${k}</div><div class="fblock__text">${esc(v)}</div></div>`:'';
+  return `${trailHtml('Fault')}
+    <div class="fblock fblock--alert"><div class="fblock__key">Symptom</div><div class="fblock__text">${esc(f.symptom)||'—'}</div></div>
+    <div class="fblock"><div class="fblock__key">Likely board</div><div class="fblock__text"><span class="pill pill--board">${esc(f.board)}</span>${f.likely&&f.likely!==f.board?' — '+esc(f.likely):''}</div></div>
+    ${blk('Why',f.why)}${blk('Fix / check',f.fix)}
+    ${p?`<button class="row" onclick="go('part-${f.part}')"><div class="well">📦</div><div class="row__text">
+      <div class="row__title">${p.name}</div><div class="row__meta"><span class="partno">${p.pn}</span> · ${p.stock} in van</div></div>
+      <span class="row__chev">›</span></button>`:''}`;
+}
+function buildRef(id){
+  const r=REFS.find(x=>x.id===id);
+  if(!r) return `<div class="empty">Note not found.</div>`;
+  appbar(r.title, ctx.model?ctx.model.name:'', true);
+  const blocks=r.blocks.map(b=>`
+    <div class="fblock"><div class="fblock__key">${esc(b.machine)}</div>
+      <div class="refline"><span class="reflabel">Test point</span><span class="refval">${esc(b.point)}</span></div>
+      <div class="refline"><span class="reflabel">Ground</span><span class="refval">${esc(b.ground)}</span></div>
+      <div class="refaccept">${esc(b.accept)}</div></div>`).join('');
+  return `${trailHtml('Note')}
+    <div class="refmeta">Reference note${r.date?' · '+esc(r.date):''}</div>
+    ${blocks}
+    ${r.noteAll?`<div class="note note--star">${esc(r.noteAll)}</div>`:''}`;
+}
+function buildPart(k){
+  const p=PARTS[k]; appbar(p.name, p.pn, true);
+  const b=(key,val)=>`<div class="fblock"><div class="fblock__key">${key}</div><div class="fblock__text">${val}</div></div>`;
+  return `${b('Part number','<span class="partno">'+p.pn+'</span>')}
+    ${b('In van','<span class="dot dot--'+p.lvl+'"></span> '+p.stock+' in stock · bin '+p.bin)}
+    ${b('Fits',p.fits)}${b('Notes',p.note)}`;
+}
+
+/* ============ SHELL ============ */
+let _title='',_sub='',_back=false,_fab=null;
+function appbar(t,s,showBack){_title=t;_sub=s;_back=!!showBack;}
+function fab(label,fn){_fab={label,fn};}
+function render(){
+  _fab=null;
+  let body=''; const s=cur.screen;
+  if(SCREENS[s]) body=SCREENS[s]();
+  else if(s.startsWith('calc-')) body=buildCalc(s.slice(5));
+  else if(s.startsWith('guide-')) body=buildGuide(s.slice(6));
+  else if(s.startsWith('fault-')) body=buildFault(s.slice(6));
+  else if(s.startsWith('part-')) body=buildPart(s.slice(5));
+  else if(s.startsWith('ref-')) body=buildRef(s.slice(4));
+  document.getElementById('appbar').innerHTML =
+    (_back?`<button class="back" onclick="back()" aria-label="Back">‹</button>`:'')+
+    `<div class="appbar__titles"><div class="appbar__title">${esc(_title)}</div>`+
+    (_sub?`<div class="appbar__sub">${esc(_sub)}</div>`:'')+`</div>`;
+  document.getElementById('view').innerHTML=body;
+  document.getElementById('view').scrollTop=0;
+  const f=document.getElementById('fab');
+  if(_fab){f.style.display='grid';f.textContent=_fab.label;f.onclick=_fab.fn;}else{f.style.display='none';}
+  renderTabs();
+}
+function renderTabs(){
+  const tabs=[{ic:'🏠',t:'Home',s:'home'},{ic:'🔧',t:'Faults',s:'faults'},{ic:'📦',t:'Parts',s:'parts'},{ic:'⚙️',t:'More',s:'more'}];
+  document.getElementById('tabbar').innerHTML=tabs.map(t=>{
+    const on=(t.s==='home'&&cur.screen==='home')||(t.s==='faults'&&cur.screen==='faults')||(t.s==='parts'&&cur.screen==='parts');
+    return `<button class="tab" ${on?'aria-current="page"':''} onclick="tabGo('${t.s}')"><span class="tab__ico">${t.ic}</span>${t.t}</button>`;
+  }).join('');
+}
+function tabGo(s){
+  if(s==='home'){ctx={type:null,model:null,form:null};stack=[];go('home',{},false);return;}
+  if(s==='more'){go('more');return;}
+  if(!ctx.model){toast('Pick a machine first');return;}
+  go(s);
+}
+function pickType(code){ctx.type=TYPES.find(t=>t.code===code);ctx.model=null;ctx.form=null;go('models');}
+function pickModel(code){ctx.model=ctx.type.models.find(m=>m.code===code);ctx.form=null; if(ctx.model.forms) go('forms'); else go('hub');}
+function pickForm(f){ctx.form=f;go('hub');}
+
+function exportData(){
+  try{
+    const data={app:'loma-field',savedAt:new Date().toISOString(),faults:loadStore('loma_faults')};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='loma-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast('Backup downloaded');
+  }catch(e){toast('Export not available here');}
+}
+function importData(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  const rdr=new FileReader();
+  rdr.onload=()=>{try{
+    const d=JSON.parse(rdr.result);
+    if(!d||!Array.isArray(d.faults)){toast('Not a valid backup');return;}
+    const existing=loadStore('loma_faults');
+    const ids=new Set(existing.map(f=>f.id));
+    const merged=existing.concat(d.faults.filter(f=>f&&!ids.has(f.id)));
+    saveStore('loma_faults',merged);
+    toast('Imported '+(merged.length-existing.length)+' fault(s)');
+    render();
+  }catch(e){toast('Could not read file');}};
+  rdr.readAsText(file);
+  ev.target.value='';
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+cur={screen:'home'}; render();
+</script>
+</body>
+</html>
