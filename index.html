@@ -236,6 +236,22 @@ const CALCS = [
       {label:'Fixed metal clearance',value:(v.ap*1.5),unit:'mm',work:`${v.ap} × 1.5 = ${v.ap*1.5} mm`},
       {label:'Moving metal clearance',value:(v.ap*3),unit:'mm',work:`${v.ap} × 3.0 = ${v.ap*3} mm`},
     ]},
+  {id:'iq4gap', name:'IQ4 Coil Gap & Freq', types:['MD'],
+    fields:[{k:'ap',label:'Aperture height',unit:'mm',v:150}],
+    compute:v=>{
+      const T=[[75,78,'333','333-536'],[100,98,'333','333-536'],[125,118,'333','333-536'],[150,121,'333','333-536'],
+        [175,138,'224','224-326'],[200,156,'224','224-326'],[225,173,'195','195-221'],[250,191,'195','195-221'],
+        [275,208,'195','195-221'],[300,226,'195','195-221'],[325,243,'109','109-156'],[350,224,'109','109-156'],
+        [375,239,'109','109-156'],[400,254,'109','109-156'],[425,269,'109','109-156'],[450,284,'109','109-156'],
+        [475,299,'109','109-156'],[500,314,'109','109-156'],[525,329,'109','109-156'],[550,344,'109','109-156']];
+      const row=T.find(r=>r[0]===v.ap);
+      if(!row) return [{label:'No match',value:'—',unit:'',work:`Aperture ${v.ap}mm not in IQ4 table (75–550 in 25mm steps)`}];
+      return [
+        {label:'Coil Gap',value:row[1],unit:'mm',work:`IQ4 ${v.ap}mm aperture → ${row[1]}mm coil gap`},
+        {label:'Default Frequency',value:row[2],unit:'KHz',work:`Factory default for ${v.ap}mm head`},
+        {label:'Frequency Range',value:row[3],unit:'KHz',work:`Adjustable range for this head size`}
+      ];
+    }},
   {id:'thru', name:'Throughput', types:['CW','MD','XR'],
     fields:[{k:'bs',label:'Belt speed',unit:'m/min',v:30},{k:'p',label:'Pack pitch',unit:'mm',v:250}],
     compute:v=>[{label:'Pack rate',value:v.p? Math.round(v.bs*1000/v.p):0,unit:'packs/min',
@@ -508,7 +524,7 @@ function setPec(m){
       <div class="control"><input type="number" inputmode="decimal" id="f_ap" value="200" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
       <label class="field"><span class="field__label">Coil-gap multiplier</span>
       <div class="control"><input type="number" inputmode="decimal" step="0.1" id="f_mult" value="0.6" oninput="pecCalc()"><span class="control__unit">×</span></div></label>`;
-    document.getElementById('pecNote').innerHTML='<b>Check:</b> multiplier is ×0.6 or ×0.8 depending on head — confirm for this model, then look up the coil gap in the table.';
+    document.getElementById('pecNote').innerHTML='<b>Check:</b> multiplier is ×0.6 or ×0.8 depending on head — confirm for this model. For IQ4, use the <b>IQ4 Coil Gap & Freq</b> calculator instead.';
   }
   pecCalc();
 }
