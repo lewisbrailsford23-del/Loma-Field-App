@@ -15,14 +15,14 @@
 
 <style>
 :root{
-  --bg:#0E141A;--surface:#161E26;--surface-2:#1D2832;--surface-3:#273441;
-  --line:#2B3845;--line-strong:#3A4A59;
+  --bg:#0E141A;--surface:rgba(22,30,38,.55);--surface-2:rgba(29,40,50,.5);--surface-3:rgba(39,52,65,.5);
+  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.13);
   --text:#F3F7FA;--text-2:#AEBCC9;--text-3:#7C8B99;
   --accent:#FF7A1A;--accent-press:#E0640A;--accent-ink:#140A02;
   --accent-tint:rgba(255,122,26,.14);--accent-line:rgba(255,122,26,.42);
   --ok:#37C98A;--ok-tint:rgba(55,201,138,.16);--warn:#F6B23A;--warn-tint:rgba(246,178,58,.16);
   --alert:#FF5C63;--alert-tint:rgba(255,92,99,.16);--info:#4CB4F0;--info-tint:rgba(76,180,240,.16);
-  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
   --font-data:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;
   --fs-display:3rem;--fs-h1:1.5rem;--fs-h2:1.1875rem;--fs-lg:1.0625rem;--fs-body:1rem;
   --fs-sm:.875rem;--fs-label:.8125rem;--fs-meta:.75rem;
@@ -31,8 +31,8 @@
   --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
   --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:26px;--r-pill:999px;
   --sh-1:0 1px 2px rgba(0,0,0,.45);--sh-2:0 6px 18px rgba(0,0,0,.40);--sh-3:0 14px 34px rgba(0,0,0,.50);
-  --bevel:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.35);
-  --bevel-in:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.04);
+  --bevel:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.04);
+  --bevel-in:inset 0 1px 3px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,255,255,.06);
   --touch-min:52px;--touch-big:60px;--tabbar-h:68px;
   --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
   --focus:0 0 0 3px var(--bg),0 0 0 5px var(--accent);--ease:cubic-bezier(.2,.7,.3,1);
@@ -47,6 +47,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .well{--well-size:44px;flex:none;width:var(--well-size);height:var(--well-size);display:grid;place-items:center;
   border-radius:calc(var(--well-size)*.3);background:linear-gradient(180deg,var(--surface-3),var(--surface-2));
   border:1px solid var(--line);box-shadow:var(--bevel);color:var(--text);font-size:calc(var(--well-size)*.46);line-height:1;
+  backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);
   transition:box-shadow .12s var(--ease),background .15s var(--ease)}
 .well--lg{--well-size:56px}.well--xl{--well-size:68px}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:var(--sp-4) var(--sp-4) calc(var(--tabbar-h) + var(--sp-6))}
@@ -65,6 +66,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
 .tile{display:flex;flex-direction:column;gap:var(--sp-3);min-height:118px;padding:var(--sp-4);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);
+  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
   transition:transform .09s var(--ease),border-color .15s var(--ease)}
 .tile:active{transform:scale(.975);border-color:var(--accent-line)}.tile:active .well{box-shadow:var(--bevel-in)}
 .tile__title{font-size:var(--fs-h2);font-weight:var(--fw-semi);margin-top:auto}
@@ -72,7 +74,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .list{display:flex;flex-direction:column;gap:var(--sp-2)}
 .row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--touch-min);padding:var(--sp-3) var(--sp-4);
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-align:left;color:inherit;cursor:pointer;
-  box-shadow:var(--sh-1);transition:border-color .15s var(--ease),background .12s var(--ease)}
+  box-shadow:var(--sh-1);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
+  transition:border-color .15s var(--ease),background .12s var(--ease)}
 .row:active{background:var(--surface-2);border-color:var(--accent-line)}.row:active .well{box-shadow:var(--bevel-in)}
 .row__text{min-width:0;flex:1}
 .row__title{font-size:var(--fs-lg);font-weight:var(--fw-med);line-height:var(--lh-snug)}
@@ -82,6 +85,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .typecard{display:flex;align-items:center;gap:var(--sp-4);width:100%;min-height:96px;padding:var(--sp-4) var(--sp-5);
   background:radial-gradient(130% 100% at 100% 0%,var(--surface-2),var(--surface) 60%);border:1px solid var(--line);
   border-radius:var(--r-xl);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-2);
+  backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
   transition:transform .09s var(--ease),border-color .15s var(--ease)}
 .typecard:active{transform:scale(.985);border-color:var(--accent-line)}.typecard:active .well{box-shadow:var(--bevel-in)}
 .typecard__body{flex:1;min-width:0}
@@ -92,6 +96,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .models{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
 .modelcard{display:flex;flex-direction:column;gap:var(--sp-3);min-height:112px;padding:var(--sp-4);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);
+  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
   transition:transform .09s var(--ease),border-color .15s var(--ease)}
 .modelcard:active{transform:scale(.975);border-color:var(--accent-line)}
 .modelcard__name{font-size:var(--fs-lg);font-weight:var(--fw-semi);margin-top:auto}
@@ -105,7 +110,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .field{display:block}.field+.field{margin-top:var(--sp-4)}
 .field__label{display:block;font-size:var(--fs-label);font-weight:var(--fw-med);color:var(--text-2);margin-bottom:var(--sp-2)}
 .control{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--touch-big);padding:0 var(--sp-4);background:var(--surface);
-  border:1px solid var(--line);border-radius:var(--r-md);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+  border:1px solid var(--line);border-radius:var(--r-md);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
 .control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
 .control input,.control textarea{flex:1;width:100%;min-width:0;border:none;background:none;color:var(--text);font:inherit;
   font-size:1.125rem;font-weight:var(--fw-med);padding:var(--sp-3) 0;outline:none}
@@ -129,7 +135,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .step__num{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:var(--r-sm);background:var(--accent);
   color:var(--accent-ink);font-family:var(--font-data);font-size:var(--fs-body);font-weight:var(--fw-bold);box-shadow:var(--bevel)}
 .step__body{padding-top:4px}.step__text{font-size:var(--fs-lg);line-height:var(--lh-body)}.step__text b{font-weight:var(--fw-semi)}
-.fblock{padding:var(--sp-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1)}
+.fblock{padding:var(--sp-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1);
+  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
 .fblock+.fblock{margin-top:var(--sp-3)}
 .fblock__key{font-size:var(--fs-label);font-weight:var(--fw-semi);color:var(--text-2);margin-bottom:var(--sp-2)}
 .fblock__text{font-size:var(--fs-lg);line-height:var(--lh-body)}
@@ -174,7 +181,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .btn--primary{background:var(--accent);color:var(--accent-ink);box-shadow:var(--sh-1)}.btn--primary:active{background:var(--accent-press)}
 .btn--block{width:100%}
 .note{font-size:var(--fs-sm);color:var(--text-3);line-height:var(--lh-snug);background:var(--surface-2);
-  border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4)}
+  border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);
+  backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
 .note b{color:var(--warn)}
 .empty{text-align:center;color:var(--text-3);font-size:var(--fs-sm);padding:var(--sp-6) var(--sp-4)}
 .toast{position:absolute;left:50%;bottom:calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-5));transform:translateX(-50%);
@@ -208,7 +216,7 @@ const TYPES = [
     {code:'CW3-12000H', name:'CW3 12000H', desc:'to 12 kg'},
     {code:'CW3-60000', name:'CW3 60000 SHW', desc:'to 60 kg'},
   ]},
-  {code:'XR', name:'X-Ray', icon:'📡', models:[
+  {code:'XR', name:'X-Ray', icon:'☢️', models:[
     {code:'X4', name:'X4', desc:'Earlier gen'},
     {code:'X5C', name:'X5C', desc:'Compact'},
     {code:'X5', name:'X5', desc:'Core inline'},
@@ -345,9 +353,10 @@ const SCREENS = {
   },
   forms(){
     appbar(ctx.model.name, 'Pick a form factor', true);
+    const formIcons={Conveyor:'🔄',Pipeline:'🔵','Free-Fall':'⬇️',Waferthin:'📄'};
     const cards = FORMS.map(f=>`
       <button class="modelcard" onclick="pickForm('${f}')">
-        <div class="well">⚙️</div><div class="modelcard__name">${f}</div>
+        <div class="well">${formIcons[f]||'⚙️'}</div><div class="modelcard__name">${f}</div>
         <div class="modelcard__code">Form factor</div></button>`).join('');
     return `${trailHtml()}<div class="models">${cards}</div>`;
   },
@@ -355,11 +364,11 @@ const SCREENS = {
     appbar(ctx.model.name, ctx.type.name, true);
     const areas = [
       {ic:'🧮',t:'Calculators',d:'Formulas for this model',s:'calcs'},
-      {ic:'📘',t:'Setup Guides',d:'Tap-by-tap',s:'guides'},
+      {ic:'📋',t:'Setup Guides',d:'Tap-by-tap',s:'guides'},
       {ic:'🔧',t:'Fault Finder',d:'Symptom → board → fix',s:'faults'},
       {ic:'📦',t:'Van Parts',d:'Stock & part numbers',s:'parts'},
     ];
-    if(ctx.type.code==='MD'||ctx.type.code==='CB') areas.push({ic:'📍',t:'Test Points',d:'Reference notes',s:'refs'});
+    if(ctx.type.code==='MD'||ctx.type.code==='CB') areas.push({ic:'🔌',t:'Test Points',d:'Reference notes',s:'refs'});
     return `${trailHtml()}<div class="tiles">${areas.map(a=>`
       <button class="tile" onclick="go('${a.s}')"><div class="well well--lg">${a.ic}</div>
       <div><div class="tile__title">${a.t}</div><div class="tile__desc">${a.d}</div></div></button>`).join('')}</div>`;
@@ -412,7 +421,7 @@ const SCREENS = {
     appbar('Test Points', ctx.model.name, true);
     const avail = REFS.filter(r=>r.types.includes(ctx.type.code) || ctx.type.code==='CB');
     const rows = avail.length ? avail.map(r=>`
-      <button class="row" onclick="go('ref-${r.id}')"><div class="well">📍</div>
+      <button class="row" onclick="go('ref-${r.id}')"><div class="well">🔌</div>
       <div class="row__text"><div class="row__title">${esc(r.title)}</div>
       <div class="row__meta">${esc(r.applies)}</div></div><span class="row__chev">›</span></button>`).join('')
       : `<div class="empty">No reference notes yet.</div>`;
@@ -582,9 +591,9 @@ function render(){
   renderTabs();
 }
 function renderTabs(){
-  const tabs=[{ic:'🏠',t:'Home',s:'home'},{ic:'🔧',t:'Faults',s:'faults'},{ic:'📦',t:'Parts',s:'parts'},{ic:'⚙️',t:'More',s:'more'}];
+  const tabs=[{ic:'🏠',t:'Home',s:'home'},{ic:'⚠️',t:'Faults',s:'faults'},{ic:'📦',t:'Parts',s:'parts'},{ic:'⚙️',t:'More',s:'more'}];
   document.getElementById('tabbar').innerHTML=tabs.map(t=>{
-    const on=(t.s==='home'&&cur.screen==='home')||(t.s==='faults'&&cur.screen==='faults')||(t.s==='parts'&&cur.screen==='parts');
+    const on=(t.s==='home'&&cur.screen==='home')||(t.s==='faults'&&cur.screen==='faults')||(t.s==='parts'&&cur.screen==='parts')||(t.s==='more'&&cur.screen==='more');
     return `<button class="tab" ${on?'aria-current="page"':''} onclick="tabGo('${t.s}')"><span class="tab__ico">${t.ic}</span>${t.t}</button>`;
   }).join('');
 }
