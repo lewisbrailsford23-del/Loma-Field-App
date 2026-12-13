@@ -634,7 +634,17 @@ function importData(ev){
   rdr.readAsText(file);
   ev.target.value='';
 }
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    reg.update();
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='activated'){location.reload();}
+      });
+    });
+  }).catch(()=>{});
+});}
 cur={screen:'home'}; render();
 </script>
 </body>

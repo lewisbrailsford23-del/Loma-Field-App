@@ -1,5 +1,5 @@
 /* Loma Field Assistant — service worker (offline app shell) */
-const CACHE = 'loma-field-v3';
+const CACHE = 'loma-field-v4';
 const ASSETS = [
   './',
   'index.html',
