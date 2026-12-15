@@ -265,17 +265,19 @@ const CALCS = [
   {id:'iq4gap', name:'IQ4 Coil Gap & Freq', types:['MD'],
     fields:[{k:'ap',label:'Aperture height',unit:'mm',v:150}],
     compute:v=>{
-      const T=[[75,78,'333','333-536'],[100,98,'333','333-536'],[125,118,'333','333-536'],[150,121,'333','333-536'],
-        [175,138,'224','224-326'],[200,156,'224','224-326'],[225,173,'195','195-221'],[250,191,'195','195-221'],
-        [275,208,'195','195-221'],[300,226,'195','195-221'],[325,243,'109','109-156'],[350,224,'109','109-156'],
-        [375,239,'109','109-156'],[400,254,'109','109-156'],[425,269,'109','109-156'],[450,284,'109','109-156'],
-        [475,299,'109','109-156'],[500,314,'109','109-156'],[525,329,'109','109-156'],[550,344,'109','109-156']];
+      const T=[[75,78,5],[100,98,5],[125,118,5],[150,121,5],
+        [175,138,4],[200,156,4],[225,173,3],[250,191,3],
+        [275,208,3],[300,226,3],[325,243,2],[350,224,2],
+        [375,239,2],[400,254,2],[425,269,2],[450,284,2],
+        [475,299,2],[500,314,2],[525,329,2],[550,344,2]];
       const row=T.find(r=>r[0]===v.ap);
-      if(!row) return [{label:'No match',value:'—',unit:'',work:`Aperture ${v.ap}mm not in IQ4 table (75–550 in 25mm steps)`}];
+      if(!row) return [{label:'No match',value:'—',unit:'',work:`Aperture ${v.ap}mm not in IQ4 table (75–550 in 25mm steps)`,fi:-1}];
+      const fi=row[2], b1=IQ4_BANDS[1][fi], b10=IQ4_BANDS[10][fi];
       return [
         {label:'Coil Gap',value:row[1],unit:'mm',work:`IQ4 ${v.ap}mm aperture → ${row[1]}mm coil gap`},
-        {label:'Default Frequency',value:row[2],unit:'KHz',work:`Factory default for ${v.ap}mm head`},
-        {label:'Frequency Range',value:row[3],unit:'KHz',work:`Adjustable range for this head size`}
+        {label:'Default Frequency (Band 1)',value:b1,unit:'KHz',work:`Factory default for ${v.ap}mm head`},
+        {label:'Frequency Range',value:`${b1}–${b10}`,unit:'KHz',work:`Band 1 (${b1}) to Band 10 (${b10})`},
+        {fi}
       ];
     }},
   {id:'iq4band', name:'IQ4 Frequency Bands', types:['MD'], bandLookup:true},
@@ -707,9 +709,16 @@ function saveFault(){
 }
 
 const IQ4_BANDS = {
+  1: [31,71,109,195,224,333,577],
+  2: [33,73,115,197,227,349,600],
   3: [35,75,121,200,234,357,625],
   4: [37,77,126,203,250,366,652],
+  5: [39,79,130,205,254,417,682],
+  6: [41,81,136,208,294,441,714],
+  7: [43,83,142,211,300,500,750],
   8: [46,85,146,214,306,484,789],
+  9: [48,87,152,217,319,517,832],
+  10:[52,89,156,221,326,536,937],
 };
 let activeBand=null;
 function buildBandLookup(){
@@ -740,54 +749,56 @@ function buildCalc(id){
   html+=c.fields.map(fl=>`<label class="field"><span class="field__label">${fl.label}</span>
     <div class="control"><input type="number" inputmode="decimal" id="f_${fl.k}" value="${fl.v}" oninput="recalc('${id}')"><span class="control__unit">${fl.unit}</span></div></label>`).join('');
   html+=`<div id="results"></div>`;
+  if(id==='iq4gap'){
+    const bands=Object.keys(IQ4_BANDS).sort((a,b)=>a-b);
+    html+=`<div class="group-label" style="margin-top:16px">Select Band</div>
+      <div class="segment" id="gapBandSeg">${bands.map(b=>`<button class="segment__btn" id="gb${b}" onclick="setGapBand(${b})">${b}</button>`).join('')}</div>
+      <div id="gapBandResult"></div>`;
+  }
   setTimeout(()=>recalc(id),0);
   return html;
+}
+let gapBand=0;
+function setGapBand(b){
+  gapBand=b;
+  document.querySelectorAll('#gapBandSeg .segment__btn').forEach(el=>el.setAttribute('aria-selected',el.id==='gb'+b));
+  recalc('iq4gap');
 }
 function recalc(id){
   const c=CALCS.find(x=>x.id===id); const v={};
   c.fields.forEach(fl=>v[fl.k]=+document.getElementById('f_'+fl.k).value||0);
-  document.getElementById('results').innerHTML=c.compute(v).map(r=>`
+  const results=c.compute(v);
+  const normal=results.filter(r=>r.label);
+  document.getElementById('results').innerHTML=normal.map(r=>`
     <div class="result"><div class="result__label">${r.label}</div>
     <div class="result__value">${r.value}<span class="result__unit">${r.unit}</span></div>
     <div class="result__work">${r.work}</div></div>`).join('');
-}
-let pecMethod=1;
-function buildPec(){
-  setTimeout(()=>setPec(1),0);
-  return `${trailHtml('PEC Length')}
-    <div class="segment"><button class="segment__btn" id="pm1" aria-selected="true" onclick="setPec(1)">Method 1 · Nameplate</button>
-    <button class="segment__btn" id="pm2" aria-selected="false" onclick="setPec(2)">Method 2 · Aperture</button></div>
-    <div id="pecFields"></div><div id="results"></div><div class="note" id="pecNote"></div>`;
-}
-function setPec(m){
-  pecMethod=m;
-  document.getElementById('pm1').setAttribute('aria-selected',m===1);
-  document.getElementById('pm2').setAttribute('aria-selected',m===2);
-  const F=document.getElementById('pecFields');
-  if(m===1){
-    F.innerHTML=`<label class="field"><span class="field__label">Rx Distance (nameplate)</span>
-      <div class="control"><input type="number" inputmode="decimal" id="f_rx" value="150" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
-      <label class="field"><span class="field__label">PEC to side of head</span>
-      <div class="control"><input type="number" inputmode="decimal" id="f_side" value="90" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>`;
-    document.getElementById('pecNote').innerHTML='Then: Conveyor → PEC enable → PEC length box → enter → tick → back → tick to save.';
-  }else{
-    F.innerHTML=`<label class="field"><span class="field__label">Aperture height</span>
-      <div class="control"><input type="number" inputmode="decimal" id="f_ap" value="200" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
-      <label class="field"><span class="field__label">Coil-gap multiplier</span>
-      <div class="control"><input type="number" inputmode="decimal" step="0.1" id="f_mult" value="0.6" oninput="pecCalc()"><span class="control__unit">×</span></div></label>`;
-    document.getElementById('pecNote').innerHTML='<b>Check:</b> multiplier is ×0.6 or ×0.8 depending on head — confirm for this model. For IQ4, use the <b>IQ4 Coil Gap & Freq</b> calculator instead.';
+  if(id==='iq4gap'){
+    const fiObj=results.find(r=>r.fi!==undefined);
+    const el=document.getElementById('gapBandResult');
+    if(!el) return;
+    if(!fiObj||fiObj.fi<0){el.innerHTML='';return;}
+    if(!gapBand){el.innerHTML='<div class="note">Select a band above to see the exact frequency.</div>';return;}
+    const freq=IQ4_BANDS[gapBand][fiObj.fi];
+    el.innerHTML=`<div class="result" style="border-left:3px solid var(--accent)">
+      <div class="result__label">Band ${gapBand} Frequency</div>
+      <div class="result__value">${freq}<span class="result__unit">KHz</span></div>
+      <div class="result__work">Aperture ${v.ap}mm → Band ${gapBand} → ${freq} KHz</div></div>`;
   }
-  pecCalc();
+}
+function buildPec(){
+  setTimeout(()=>pecCalc(),0);
+  return `${trailHtml('PEC Length')}
+    <label class="field"><span class="field__label">Rx Distance (nameplate)</span>
+      <div class="control"><input type="number" inputmode="decimal" id="f_rx" value="150" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
+    <label class="field"><span class="field__label">PEC to side of head</span>
+      <div class="control"><input type="number" inputmode="decimal" id="f_side" value="90" oninput="pecCalc()"><span class="control__unit">mm</span></div></label>
+    <div id="results"></div>
+    <div class="note">Then: Conveyor → PEC enable → PEC length box → enter → tick → back → tick to save.</div>`;
 }
 function pecCalc(){
-  let r;
-  if(pecMethod===1){
-    const rx=+document.getElementById('f_rx').value||0, side=+document.getElementById('f_side').value||0;
-    r={label:'PEC Length',value:rx+side,unit:'mm',work:`${rx} + ${side} = ${rx+side} mm`};
-  }else{
-    const ap=+document.getElementById('f_ap').value||0, mult=+document.getElementById('f_mult').value||0;
-    r={label:'Coil Gap',value:+(ap*mult).toFixed(1),unit:'mm',work:`${ap} × ${mult} = ${+(ap*mult).toFixed(1)} mm`};
-  }
+  const rx=+document.getElementById('f_rx').value||0, side=+document.getElementById('f_side').value||0;
+  const r={label:'PEC Length',value:rx+side,unit:'mm',work:`${rx} + ${side} = ${rx+side} mm`};
   document.getElementById('results').innerHTML=`<div class="result"><div class="result__label">${r.label}</div>
     <div class="result__value">${r.value}<span class="result__unit">${r.unit}</span></div>
     <div class="result__work">${r.work}</div></div>`;
