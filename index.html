@@ -49,6 +49,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
   border:1px solid var(--line-strong);box-shadow:var(--bevel);color:var(--text);font-size:calc(var(--well-size)*.46);line-height:1;
   backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
   transition:box-shadow .15s var(--ease),background .18s var(--ease),transform .1s var(--ease)}
+.well svg{width:calc(var(--well-size)*.54);height:calc(var(--well-size)*.54)}
 .well--lg{--well-size:56px}.well--xl{--well-size:68px}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:var(--sp-4) var(--sp-4) calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-6))}
 .view>*+*{margin-top:var(--sp-4)}
@@ -222,25 +223,31 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 
 <script>
 /* ============ DATA ============ */
+const MACHINE_ICONS = {
+  MD:`<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 28V12a10 10 0 0120 0v16" stroke="#FF7A1A" stroke-width="2.5" stroke-linecap="round"/><path d="M10 28V14a6 6 0 0112 0v14" stroke="#FF7A1A" stroke-width="1.5" stroke-linecap="round" opacity=".5"/><rect x="4" y="27" width="24" height="3" rx="1.5" fill="#FF7A1A" opacity=".3"/></svg>`,
+  CW:`<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="20" width="26" height="4" rx="2" fill="#FF7A1A" opacity=".3"/><rect x="3" y="24" width="26" height="2" rx="1" fill="#FF7A1A" opacity=".5"/><path d="M8 20V10l4-3h8l4 3v10" stroke="#FF7A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13" r="3" stroke="#FF7A1A" stroke-width="1.5"/><path d="M14 13h4M16 11v4" stroke="#FF7A1A" stroke-width="1"/></svg>`,
+  XR:`<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="6" width="24" height="20" rx="3" stroke="#FF7A1A" stroke-width="2"/><rect x="8" y="10" width="16" height="12" rx="1" fill="#FF7A1A" opacity=".15"/><path d="M12 22l4-6 4 6M10 18h12" stroke="#FF7A1A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="1.5" fill="#FF7A1A" opacity=".6"/></svg>`,
+  CB:`<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 24V16a6 6 0 0112 0v8" stroke="#FF7A1A" stroke-width="2" stroke-linecap="round"/><rect x="18" y="14" width="12" height="10" rx="2" stroke="#FF7A1A" stroke-width="1.5"/><rect x="20" y="16" width="8" height="6" rx="1" fill="#FF7A1A" opacity=".15"/><rect x="2" y="25" width="28" height="3" rx="1.5" fill="#FF7A1A" opacity=".3"/></svg>`,
+};
 const TYPES = [
-  {code:'MD', name:'Metal Detector', icon:'🧲', models:[
+  {code:'MD', name:'Metal Detector', icon:MACHINE_ICONS.MD, models:[
     {code:'IQ4', name:'IQ4', desc:'Current head', forms:true},
     {code:'IQ3+ST', name:'IQ3+ST', desc:'Search head', forms:true},
     {code:'IQ3ST', name:'IQ3ST', desc:'Search head', forms:true},
   ]},
-  {code:'CW', name:'Check-Weigher', icon:'⚖️', models:[
+  {code:'CW', name:'Check-Weigher', icon:MACHINE_ICONS.CW, models:[
     {code:'CW3S', name:'CW3S Compact', desc:'< 3 kg'},
     {code:'CW3-1500L', name:'CW3 1500L', desc:'to 1.5 kg'},
     {code:'CW3-6000M', name:'CW3 6000M', desc:'to 6 kg'},
     {code:'CW3-12000H', name:'CW3 12000H', desc:'to 12 kg'},
     {code:'CW3-60000', name:'CW3 60000 SHW', desc:'to 60 kg'},
   ]},
-  {code:'XR', name:'X-Ray', icon:'☢️', models:[
+  {code:'XR', name:'X-Ray', icon:MACHINE_ICONS.XR, models:[
     {code:'X4', name:'X4', desc:'Earlier gen'},
     {code:'X5C', name:'X5C', desc:'Compact'},
     {code:'X5', name:'X5', desc:'Core inline'},
   ]},
-  {code:'CB', name:'Combination', icon:'🧩', models:[
+  {code:'CB', name:'Combination', icon:MACHINE_ICONS.CB, models:[
     {code:'CW3-IQ4', name:'CW3 + IQ4', desc:'Checkweigher + MD', forms:true},
     {code:'X5-CW', name:'X5 + Checkweigh', desc:'X-ray + checkweigher'},
   ]},
@@ -289,7 +296,7 @@ const CALCS = [
 ];
 
 const GUIDES = [
-  {id:'pec', name:'Set up PEC Lengths', meta:'10 steps', steps:[
+  {id:'pec', name:'Set up PEC Lengths', meta:'10 steps', models:['IQ4','IQ3+ST','IQ3ST','CW3-IQ4'], steps:[
     'Enter the Service Password (from Loma).',
     'Press <b>Set Up</b>, then the <b>Metal Detector</b> icon.',
     'Read the nameplate inside the head — or open the PEC calculator.',
@@ -301,9 +308,9 @@ const GUIDES = [
     'Next: set the IQ4 Head-to-PEC distance.',
     'Goto → Set Up → CW3 icon → Service → Settings → enter PEC distance.',
   ]},
-  {id:'sw', name:'Load software to a board', meta:'coming soon'},
-  {id:'cal', name:'Run an auto-calibration', meta:'coming soon'},
-  {id:'iq4-factoryreset', name:'IQ4 Factory Reset Procedure', meta:'29 steps', steps:[
+  {id:'sw', name:'Load software to a board', meta:'coming soon', models:[]},
+  {id:'cal', name:'Run an auto-calibration', meta:'coming soon', models:[]},
+  {id:'iq4-factoryreset', name:'IQ4 Factory Reset Procedure', meta:'29 steps', models:['IQ4','CW3-IQ4'], steps:[
     'Access the <b>UCB board</b> in the control panel (in the head for a Pharma).',
     'Push dip switch <b>C on S2</b> to the "on" (up) position.',
     'Access the <b>DCB board</b> in the control panel.',
@@ -334,7 +341,7 @@ const GUIDES = [
     'To run a product: select it and do a product learn using <b>good product/packs</b>.',
     'If problem persists, contact Loma support.',
   ]},
-  {id:'iq4-calibration', name:'IQ4 Ferrite & Product Calibration', meta:'16 steps', steps:[
+  {id:'iq4-calibration', name:'IQ4 Ferrite & Product Calibration', meta:'16 steps', models:['IQ4','CW3-IQ4'], steps:[
     'Press the <b>key</b> icon.',
     'Press <b>"001: Loma"</b> (or engineer user) then press the play icon.',
     'Enter the Loma monthly password. Press OK, then the back arrow.',
@@ -352,7 +359,7 @@ const GUIDES = [
     'After product learn, place test pieces one at a time on good packs (centred in aperture) and ensure they are detected and rejected.',
     'If problem persists, contact Loma support.',
   ]},
-  {id:'iq4-password', name:'IQ4 Loma Password & Logging On', meta:'15 steps', steps:[
+  {id:'iq4-password', name:'IQ4 Loma Password & Logging On', meta:'15 steps', models:['IQ4','CW3-IQ4'], steps:[
     'Visit the <b>Loma knowledge base</b> website — machine passwords section.',
     'Press the <b>key</b> icon on the detector.',
     'Press <b>"001: Loma"</b> user, then press the play icon.',
@@ -369,7 +376,7 @@ const GUIDES = [
     'To edit any account: must be logged in as Engineer. Highlight user, press edit icon.',
     'The current user account is displayed in the run screen banner.',
   ]},
-  {id:'iq4-setup', name:'IQ4 Metal Detector Setup Guide', meta:'24 steps', steps:[
+  {id:'iq4-setup', name:'IQ4 Metal Detector Setup Guide', meta:'24 steps', models:['IQ4','CW3-IQ4'], steps:[
     'Press the <b>key</b> icon.',
     'Press <b>"001: Loma"</b> (or engineer user), then press the play icon.',
     'Enter the Loma monthly password. Press OK, then back arrow.',
@@ -395,7 +402,7 @@ const GUIDES = [
     'The <b>reject dwell</b> is the total time the reject is active for. Press back twice.',
     'If problem persists, contact Loma support.',
   ]},
-  {id:'iq4-swupdate', name:'IQ4 Software Update', meta:'8 steps', steps:[
+  {id:'iq4-swupdate', name:'IQ4 Software Update', meta:'8 steps', models:['IQ4','CW3-IQ4'], steps:[
     'From <b>Loma Knowledge Base</b>, navigate to current IQ4 production software link.',
     'Download the latest <b>"UCB Software_Updater"</b> tool.',
     'Extract / unzip the downloaded folder.',
@@ -408,67 +415,67 @@ const GUIDES = [
 ];
 
 const FAULTS_SEED = [
-  {id:'nodetect', title:"Won't detect metal", board:'Rx board',
+  {id:'nodetect', title:"Won't detect metal", board:'Rx board', models:['IQ4','IQ3+ST','IQ3ST','CW3-IQ4'],
     symptom:'Passes test pieces with no detection, sensitivity set correctly.',
     likely:'Rx (receiver) board — then check the Tx board if Rx looks healthy.',
     why:"If coil balance won't settle, the Rx front-end is usually drifting. Confirm on the balance screen under Service.",
     fix:'Reseat Rx ribbon, check balance, swap Rx board.', part:'rx', alert:true},
-  {id:'randomrej', title:'Random rejects, no product', board:'PEC / timing',
+  {id:'randomrej', title:'Random rejects, no product', board:'PEC / timing', models:['IQ4','IQ3+ST','IQ3ST','CW3-IQ4'],
     symptom:'Reject fires with nothing on the belt.',
     likely:'PEC sensor or reject timing.',
     why:'A dirty or misaligned PEC retriggers; or reject delay/dwell set wrong.',
     fix:'Clean/realign PEC, recheck delay & dwell.', part:'pec'},
-  {id:'blank', title:'Display blank on power-up', board:'PSU board',
+  {id:'blank', title:'Display blank on power-up', board:'PSU board', models:['IQ4','IQ3+ST','IQ3ST','CW3-IQ4'],
     symptom:'No display, fans may spin.',
     likely:'PSU board.',
     why:'Rail voltages out — HMI gets no supply.',
     fix:'Check rails, swap PSU board.', part:'psu'},
-  {id:'iq4-12v', title:'IQ4 +12V Out Of Spec', board:'PSU',
+  {id:'iq4-12v', title:'IQ4 +12V Out Of Spec', board:'PSU', models:['IQ4','CW3-IQ4'],
     symptom:'+12V out of spec fault displayed on screen.',
     likely:'5V line on PSU has dropped below 5V DC.',
     why:'The +12V out of specification fault occurs when the 5V line on the PSU drops below 5V DC. Measured on pin 2 of J8 on the UCB (red wire).',
     fix:'Measure 5V DC on pin 2 of J8 (UCB). On PSU, white pot controls output — slowly turn clockwise until DVM reads exactly 5.0V DC. DO NOT exceed 5.3V DC. Power cycle to clear.'},
-  {id:'iq4-beltspeed', title:'IQ4 Belt Speed Incorrect', board:'Transport',
+  {id:'iq4-beltspeed', title:'IQ4 Belt Speed Incorrect', board:'Transport', models:['IQ4','CW3-IQ4'],
     symptom:'Belt speed reading does not match actual belt speed measured by tacho.',
     likely:'CTB Constant value needs adjusting.',
     why:'If transport speed does not match health check speed, the CTB Constant needs adjusting. Increasing CTB Constant reduces displayed speed; decreasing it increases displayed speed.',
     fix:'Login as Loma → Mimic → Transport. Check Speed Mode is "Variable" and note CTB Constant. Use health screen to check speed, verify with tacho. Adjust CTB Constant until speeds match.'},
-  {id:'iq4-coldstart', title:'IQ4 Cold Start Fault', board:'UCB / DCB',
+  {id:'iq4-coldstart', title:'IQ4 Cold Start Fault', board:'UCB / DCB', models:['IQ4','CW3-IQ4'],
     symptom:'Detector powers up in Cold Start mode.',
     likely:'UCB or DCB board replaced, or factory reset performed.',
     why:'If LEDs go off in <10 seconds, UCB may be faulty. Otherwise needs full reconfiguration of head type, machine type, band, frequency and coil gap.',
     fix:'Login as Loma → Configure head settings from silver label → Head setup → Cogs → Configure Drive then Balance → Select Ferrite → Turn off PEC → Learn ferrite → Turn PEC back on → Product learn with good packs.'},
-  {id:'iq4-archive', title:'IQ4 Contaminant Archive Fault', board:'UCB',
+  {id:'iq4-archive', title:'IQ4 Contaminant Archive Fault', board:'UCB', models:['IQ4','CW3-IQ4'],
     symptom:'Contaminant archive fault — storage at 99% capacity.',
     likely:'EEPROM U8 on UCB is full (max 17,476 entries). Warning at 80%, fault at 99%.',
     why:'UCB MUST have U8 EEPROM fitted with pins 7 & 8 soldered together. If not, replace UCB (part 416358). Min software: UCB v28.4, DCB v71.0.',
     fix:'Login as Loma → Logs and Reports → Contaminant Archive → Insert USB stick → Press save icon → Wait for copy to complete → Remove USB. Entries saved as .csv but NOT deleted from detector.'},
-  {id:'iq4-drivetoolow', title:'IQ4 Drive Too Low', board:'UCB',
+  {id:'iq4-drivetoolow', title:'IQ4 Drive Too Low', board:'UCB', models:['IQ4','CW3-IQ4'],
     symptom:'Drive Too Low fault displayed on screen.',
     likely:'Head drive needs reconfiguring.',
     why:'Head drive has dropped below acceptable level. Needs full drive and balance reconfiguration plus ferrite and product learn.',
     fix:'Login as Loma → Head setup → Cogs → Configure Head Drive → Configure Head Balance → Select Ferrite product → Turn PEC off → Learn ferrite wand → Turn PEC on → Select product → Product learn with good packs.'},
-  {id:'iq4-freqinterf', title:'IQ4 Local Frequency Interference', board:'Head coil',
+  {id:'iq4-freqinterf', title:'IQ4 Local Frequency Interference', board:'Head coil', models:['IQ4','CW3-IQ4'],
     symptom:'Erratic detections or false rejects, possibly with no product on belt.',
     likely:'Local electromagnetic interference affecting the detector head.',
     why:'Check using DDS (Diagnostics) screen if available. A small round noise ball = no interference. A "halo" or large noise ball = local interference present.',
     fix:'Login as Loma → Press DDS icon → Check noise ball shape. If halo or large ball, change the operating frequency. Re-learn ferrite and products after frequency change.'},
-  {id:'iq4-swmismatch', title:'IQ4 Mismatch Of Software Versions', board:'UCB / DCB',
+  {id:'iq4-swmismatch', title:'IQ4 Mismatch Of Software Versions', board:'UCB / DCB', models:['IQ4','CW3-IQ4'],
     symptom:'Detector fails to boot up correctly — stuck on "Connecting" screen.',
     likely:'Software version mismatch between UCB and DCB, often after a board replacement.',
     why:'Can occur if DCB replaced (DCB software + EFL file) or UCB replaced (UCB software). Check compatibility chart: UCB, Bootloader, DCB, Bootloader and EFL must all be compatible.',
     fix:'Check software compatibility chart. If in doubt, update UCB, DCB and EFL to the latest production versions using the USB Software Updater tool. Then follow Cold Start procedure.'},
-  {id:'iq4-packcheck', title:'IQ4 Pack Check Failure', board:'Transport / Bin',
+  {id:'iq4-packcheck', title:'IQ4 Pack Check Failure', board:'Transport / Bin', models:['IQ4','CW3-IQ4'],
     symptom:'Pack Check Failure fault — belt stops.',
     likely:'Pack timing mismatch — good pack passes pack check PEC outside the expected window.',
     why:'Pack check ensures packs are counted on and off the conveyor. Fault occurs when pack arrives at pack check PEC earlier/later than the delay time or outside the window. Reject Confirmation and Pack Check must be enabled in Bin settings. Product PEC must be ON in Transport settings.',
     fix:'Login as Loma → Transport → Enable Product PEC → Bin → Enable Reject Confirmation and Pack Check. Set Pack Check Delay (time from reject device to pack check PEC) and Pack Check Window correctly. Press fault on screen to clear.'},
-  {id:'iq4-touchscreen', title:'IQ4 Touchscreen Fault', board:'DCB / Display',
+  {id:'iq4-touchscreen', title:'IQ4 Touchscreen Fault', board:'DCB / Display', models:['IQ4','CW3-IQ4'],
     symptom:'No response to any icon or feature on screen.',
     likely:'Faulty display panel or incorrect DC voltages.',
     why:'Check DC output voltages in the control panel: 0V, +5V, +12V, -12V and 24V must all be correct.',
     fix:'Check all DC voltages. If still unresponsive, replace the front display control panel (part depends on model). To calibrate new screen: turn on switch 1 on S1 on DCB, power up, press the "x" symbols to calibrate.'},
-  {id:'iq4-verdict', title:'IQ4 Verdict Too Late', board:'Transport / Reject',
+  {id:'iq4-verdict', title:'IQ4 Verdict Too Late', board:'Transport / Reject', models:['IQ4','CW3-IQ4'],
     symptom:'Verdict Too Late fault — pack has arrived at reject device before a decision was made.',
     likely:'Pack length incorrect, reject delay too short, or belt speed wrong.',
     why:'Occurs when: 1) Pack length is incorrect, 2) Reject delay time is too short, 3) Belt speed is incorrect. Pack length = measure product corner to corner + 10%.',
@@ -482,6 +489,25 @@ const PARTS = {
   belt:{name:'Conveyor belt 400mm', pn:'991-0400', stock:0, bin:'—', fits:'CW3 / IQ4 conveyor', note:'Order in.', lvl:'alert'},
 };
 const PARTLIST = ['rx','psu','pec','belt'];
+
+const UPGRADES = [
+  {id:'binlock-estop', title:'Bin Lock Monitor — E/Stop (Finder Relay)', models:['IQ4','IQ3+ST','IQ3ST','CW3-IQ4'],
+   date:'14/10/2025', desc:'Bin lock monitor upgrade via a Finder Relay which faults via E-Stop.',
+   wiring:[
+     {label:'24v', dest:'Key Switch N/O (1/3 KS Ident)'},
+     {label:'Key Switch N/O (2/4 KS Ident)', dest:'(1) Cable Ident — A1 on Bin Lock', note:'Bottom Left'},
+     {label:'(2) Cable Ident', dest:'Bin Lock A2', note:'Bottom Right', value:'0v'},
+     {label:'(3) Cable Ident', dest:'Bin Lock N/O 43', value:'24v'},
+     {label:'(4) Cable Ident', dest:'Bin Lock N/O 44 = A1 Timing Relay'},
+   ],
+   timing:[
+     {label:'Timing Relay A2', value:'0v'},
+     {label:'Timing Relay 15', dest:'TB14 E-Stop Distribution Board or Estop Button (Top)'},
+     {label:'Timing Relay 16', dest:'TB14 DL106 (Wago) or cable from top of Estop Button'},
+   ],
+   relayModes:'1m, 5s, Image Below, A1',
+  },
+];
 
 const REFS = [
   {id:'tp-balance', title:'Test Point for Balance', types:['MD'], applies:'IQ4 / IQ4H / IQ3', date:'13/11/2025',
@@ -566,6 +592,8 @@ const SCREENS = {
       {ic:'📦',t:'Van Parts',d:'Stock & part numbers',s:'parts'},
     ];
     if(ctx.type.code==='MD'||ctx.type.code==='CB') areas.push({ic:'🔌',t:'Test Points',d:'Reference notes',s:'refs'});
+    const upCount = UPGRADES.filter(u=>!u.models||!u.models.length||u.models.includes(ctx.model.code)).length;
+    if(upCount) areas.push({ic:'⬆️',t:'Upgrades',d:upCount+' available',s:'upgrades'});
     return `${trailHtml()}<div class="tiles">${areas.map(a=>`
       <button class="tile" onclick="go('${a.s}')"><div class="well well--lg">${a.ic}</div>
       <div><div class="tile__title">${a.t}</div><div class="tile__desc">${a.d}</div></div></button>`).join('')}</div>`;
@@ -583,9 +611,10 @@ const SCREENS = {
   },
   guides(){
     appbar('Setup Guides', ctx.model.name, true);
+    const avail = GUIDES.filter(g=>!g.models||!g.models.length||g.models.includes(ctx.model.code));
     return `${trailHtml('Guides')}
       <div class="search"><span class="search__icon">⌕</span><input placeholder="Search guides…" oninput="filterList(this)"></div>
-      <div class="list">${GUIDES.map(g=>`
+      <div class="list">${avail.map(g=>`
         <button class="row" onclick="${g.steps?`go('guide-${g.id}')`:`toast('Guide coming soon')`}">
         <div class="well">📘</div><div class="row__text"><div class="row__title">${g.name}</div>
         <div class="row__meta">${g.meta}</div></div><span class="row__chev">›</span></button>`).join('')}</div>`;
@@ -593,7 +622,7 @@ const SCREENS = {
   faults(){
     appbar('Fault Finder', ctx.model.name, true);
     fab('＋', ()=>go('fault-new'));
-    const list = allFaults();
+    const list = allFaults().filter(f=>!f.models||!f.models.length||f.models.includes(ctx.model.code));
     const rows = list.map(f=>`
       <button class="row" onclick="go('fault-${f.id}')"><div class="well">⚠️</div>
       <div class="row__text"><div class="row__title">${esc(f.title)}</div>
@@ -624,6 +653,18 @@ const SCREENS = {
       : `<div class="empty">No reference notes yet.</div>`;
     return `${trailHtml('Test Points')}
       <div class="search"><span class="search__icon">⌕</span><input placeholder="Search reference notes…" oninput="filterList(this)"></div>
+      <div class="list">${rows}</div>`;
+  },
+  upgrades(){
+    appbar('Upgrades', ctx.model.name, true);
+    const avail = UPGRADES.filter(u=>!u.models||!u.models.length||u.models.includes(ctx.model.code));
+    const rows = avail.length ? avail.map(u=>`
+      <button class="row" onclick="go('upgrade-${u.id}')"><div class="well">⬆️</div>
+      <div class="row__text"><div class="row__title">${esc(u.title)}</div>
+      <div class="row__meta">${esc(u.date||'')}</div></div><span class="row__chev">›</span></button>`).join('')
+      : `<div class="empty">No upgrades for this model.</div>`;
+    return `${trailHtml('Upgrades')}
+      <div class="search"><span class="search__icon">⌕</span><input placeholder="Search upgrades…" oninput="filterList(this)"></div>
       <div class="list">${rows}</div>`;
   },
   more(){
@@ -768,6 +809,36 @@ function buildPart(k){
     ${b('Fits',p.fits)}${b('Notes',p.note)}`;
 }
 
+function buildUpgrade(id){
+  const u=UPGRADES.find(x=>x.id===id);
+  if(!u) return `<div class="empty">Upgrade not found.</div>`;
+  appbar(u.title, ctx.model?ctx.model.name:'', true);
+  trackRecent({icon:'⬆️',title:u.title,cat:'Upgrade',screen:'upgrade-'+id});
+  let html=trailHtml('Upgrade');
+  html+=`<div class="refmeta">${esc(u.date||'')}${u.desc?' · '+esc(u.desc):''}</div>`;
+  if(u.wiring&&u.wiring.length){
+    html+=`<div class="group-label">Wiring</div>`;
+    html+=u.wiring.map(w=>`<div class="fblock">
+      <div class="fblock__key">${esc(w.label)}</div>
+      <div class="refline"><span class="reflabel">→</span><span class="refval">${esc(w.dest||w.value||'')}</span></div>
+      ${w.note?`<div class="refaccept">${esc(w.note)}</div>`:''}
+      ${w.value&&w.dest?`<div class="refline"><span class="reflabel">Value</span><span class="refval">${esc(w.value)}</span></div>`:''}
+    </div>`).join('');
+  }
+  if(u.timing&&u.timing.length){
+    html+=`<div class="group-label">Timing Relay</div>`;
+    html+=u.timing.map(t=>`<div class="fblock">
+      <div class="fblock__key">${esc(t.label)}</div>
+      <div class="refline"><span class="reflabel">→</span><span class="refval">${esc(t.dest||t.value||'')}</span></div>
+    </div>`).join('');
+  }
+  if(u.relayModes){
+    html+=`<div class="group-label">Relay Modes</div>`;
+    html+=`<div class="note note--star">${esc(u.relayModes)}</div>`;
+  }
+  return html;
+}
+
 /* ============ SHELL ============ */
 let _title='',_sub='',_back=false,_fab=null;
 function appbar(t,s,showBack){_title=t;_sub=s;_back=!!showBack;}
@@ -781,6 +852,7 @@ function render(){
   else if(s.startsWith('fault-')) body=buildFault(s.slice(6));
   else if(s.startsWith('part-')) body=buildPart(s.slice(5));
   else if(s.startsWith('ref-')) body=buildRef(s.slice(4));
+  else if(s.startsWith('upgrade-')) body=buildUpgrade(s.slice(8));
   document.getElementById('appbar').innerHTML =
     (_back?`<button class="back" onclick="back()" aria-label="Back">‹</button>`:'')+
     `<div class="appbar__titles"><div class="appbar__title">${esc(_title)}</div>`+
@@ -833,6 +905,10 @@ function globalSearch(q){
   Object.entries(PARTS).forEach(([k,p])=>{
     const hay=[p.name,p.pn,p.fits,p.note].join(' ').toLowerCase();
     if(hay.includes(q)) hits.push({cat:'Part',icon:'📦',title:p.name,sub:p.pn,screen:'part-'+k,id:k});
+  });
+  UPGRADES.forEach(u=>{
+    const hay=[u.title,u.desc||'',u.relayModes||''].join(' ').toLowerCase();
+    if(hay.includes(q)) hits.push({cat:'Upgrade',icon:'⬆️',title:u.title,sub:u.date||'',screen:'upgrade-'+u.id,id:u.id});
   });
   if(!hits.length){results.innerHTML='<div class="empty">No results for "'+esc(q)+'"</div>';return;}
   const grouped={};hits.forEach(h=>{(grouped[h.cat]=grouped[h.cat]||[]).push(h);});
