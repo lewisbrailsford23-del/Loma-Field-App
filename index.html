@@ -52,7 +52,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .well svg{width:calc(var(--well-size)*.54);height:calc(var(--well-size)*.54)}
 .well--lg{--well-size:56px}.well--xl{--well-size:68px}
 .view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:var(--sp-4) var(--sp-4) calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-6))}
-.view>*+*{margin-top:var(--sp-4)}
+.view>*+*{margin-top:var(--sp-3)}
 .appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--sp-3);
   padding:calc(var(--safe-top) + var(--sp-3)) var(--sp-4) var(--sp-3);background:color-mix(in srgb,var(--bg) 88%,transparent);
   backdrop-filter:saturate(150%) blur(18px);-webkit-backdrop-filter:saturate(150%) blur(18px);border-bottom:1px solid var(--line);box-shadow:0 1px 12px rgba(0,0,0,.18)}
@@ -65,8 +65,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
   transition:transform .1s var(--ease),background .12s var(--ease)}
 .back:active{background:var(--surface-3);box-shadow:var(--bevel-in);transform:scale(.92)}
 .group-label{font-size:var(--fs-label);font-weight:var(--fw-semi);color:var(--text-2);padding:var(--sp-2) var(--sp-1) 0}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
-.tile{display:flex;flex-direction:column;gap:var(--sp-3);min-height:118px;padding:var(--sp-4);background:var(--surface);
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.tile{display:flex;flex-direction:column;gap:var(--sp-2);min-height:92px;padding:var(--sp-3);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);
   backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
   transition:transform .12s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease)}
@@ -74,7 +74,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .tile__title{font-size:var(--fs-h2);font-weight:var(--fw-semi);margin-top:auto}
 .tile__desc{font-size:var(--fs-sm);color:var(--text-2)}
 .list{display:flex;flex-direction:column;gap:var(--sp-2)}
-.row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--touch-min);padding:var(--sp-3) var(--sp-4);
+.row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--touch-min);padding:var(--sp-2) var(--sp-3);
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-align:left;color:inherit;cursor:pointer;
   box-shadow:var(--sh-1);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
   transition:border-color .15s var(--ease),background .12s var(--ease)}
@@ -83,8 +83,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .row__title{font-size:var(--fs-lg);font-weight:var(--fw-med);line-height:var(--lh-snug)}
 .row__meta{margin-top:3px;font-size:var(--fs-sm);color:var(--text-2);display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
 .row__chev{flex:none;color:var(--text-3);font-size:1.5rem;line-height:1}
-.typecards{display:flex;flex-direction:column;gap:var(--sp-3)}
-.typecard{display:flex;align-items:center;gap:var(--sp-4);width:100%;min-height:84px;padding:var(--sp-4) var(--sp-5);
+.typecards{display:flex;flex-direction:column;gap:var(--sp-2)}
+.typecard{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:64px;padding:var(--sp-3) var(--sp-4);
   background:radial-gradient(140% 110% at 100% 0%,var(--surface-3),var(--surface) 65%);border:1px solid var(--line-strong);
   border-radius:var(--r-xl);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-2);
   backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
@@ -95,7 +95,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .typecard__count{margin-top:2px;font-size:var(--fs-sm);color:var(--text-2)}
 .typecard__code{font-family:var(--font-data);font-size:var(--fs-meta);font-weight:var(--fw-bold);letter-spacing:.06em;
   color:var(--accent);background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:var(--r-sm);padding:4px 8px}
-.models{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .modelcard{display:flex;flex-direction:column;gap:var(--sp-2);min-height:88px;padding:var(--sp-3);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;color:inherit;cursor:pointer;box-shadow:var(--sh-1);
   backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
@@ -106,10 +106,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .trail{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-sm);color:var(--text-2)}
 .trail__sep{color:var(--text-3)}.trail__now{color:var(--text);font-weight:var(--fw-med)}
 .segment{display:flex;gap:4px;padding:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md)}
-.segment__btn{flex:1;min-height:48px;border:none;border-radius:10px;background:transparent;color:var(--text-2);font:inherit;
+.segment__btn{flex:1;min-height:40px;border:none;border-radius:10px;background:transparent;color:var(--text-2);font:inherit;
   font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease)}
 .segment__btn[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:var(--sh-1)}
-.field{display:block}.field+.field{margin-top:var(--sp-4)}
+.field{display:block}.field+.field{margin-top:var(--sp-3)}
 .field__label{display:block;font-size:var(--fs-label);font-weight:var(--fw-med);color:var(--text-2);margin-bottom:var(--sp-2)}
 .control{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--touch-big);padding:0 var(--sp-4);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-md);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
@@ -122,7 +122,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .control input::placeholder,.control textarea::placeholder{color:var(--text-3);font-weight:var(--fw-reg)}
 .control__unit{color:var(--text-2);font-size:var(--fs-body);font-weight:var(--fw-med)}
 .field__hint{margin-top:var(--sp-2);font-size:var(--fs-sm);color:var(--text-3);line-height:var(--lh-snug)}
-.result{padding:var(--sp-5);background:radial-gradient(120% 120% at 0% 0%,var(--accent-tint),transparent 55%),var(--surface);
+.result{padding:var(--sp-4);background:radial-gradient(120% 120% at 0% 0%,var(--accent-tint),transparent 55%),var(--surface);
   border:1px solid var(--accent-line);border-radius:var(--r-lg);box-shadow:var(--sh-2)}
 .result+.result{margin-top:var(--sp-3)}
 .result__label{font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--accent)}
@@ -133,12 +133,12 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);
 .result__work{margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--line);font-family:var(--font-data);
   font-size:var(--fs-sm);color:var(--text-2)}
 .steps{display:flex;flex-direction:column}
-.step{display:flex;gap:var(--sp-4);padding:var(--sp-4) 0;border-bottom:1px solid var(--line)}
+.step{display:flex;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
 .step:first-child{padding-top:0}.step:last-child{border-bottom:none}
-.step__num{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--accent);
+.step__num{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--accent);
   color:var(--accent-ink);font-family:var(--font-data);font-size:var(--fs-body);font-weight:var(--fw-bold);box-shadow:var(--sh-1)}
 .step__body{padding-top:4px}.step__text{font-size:var(--fs-lg);line-height:var(--lh-body)}.step__text b{font-weight:var(--fw-semi)}
-.fblock{padding:var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1);
+.fblock{padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-1);
   backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border-left:3px solid var(--surface-3)}
 .fblock+.fblock{margin-top:var(--sp-3)}
 .fblock__key{font-size:var(--fs-label);font-weight:var(--fw-semi);color:var(--text-2);margin-bottom:var(--sp-2)}
@@ -415,6 +415,54 @@ const GUIDES = [
     'Once UCB is complete, repeat by selecting <b>"DCB"</b> then press Start.',
     'When UCB, DCB and EFL files are all updated, follow the <b>Cold Start procedure</b>.',
   ]},
+  {id:'cw3-highspeed', name:'High Speed Product (Ticked)', meta:'System INI · 14 steps', models:['CW3S','CW3-1500L','CW3-6000M','CW3-12000H','CW3-60000','CW3-IQ4','X5-CW'], steps:[
+    'Login as <b>Service</b> on CW3 Screen.',
+    'Insert <b>USB</b> to Panel.',
+    'Navigate to <b>USB Symbol</b> and Stop the Conveyors.',
+    'Tick <b>System INI</b> and then press <span style="color:var(--info)">Backup</span>.',
+    'Remove USB from CW3 Panel.',
+    'Insert USB into Laptop.',
+    'Open <b>System INI</b> via Notepad, so you can visually see the settings better.',
+    'Look for the setting <span style="color:var(--alert)">(DisableFilterCompensation;BOOL;0)</span>',
+    'The 1.0 will need amending depending on the access level wanted <span style="color:var(--alert)">(0.0 = OFF, 1.0 = ON)</span>',
+    'Click save once finished amending the setting.',
+    'Remove USB from laptop.',
+    'Insert USB back into CW3 Panel.',
+    'Navigate back to <b>USB Symbol</b>.',
+    'Tick <b>System INI</b> and then press <span style="color:var(--info)">Recall</span>.',
+  ], note:'BY TURNING THIS SETTING ON, THIS WILL ALLOW YOU TO LOWER THE REJECT TIMINGS WITHOUT ENABLING \'HIGH SPEED PRODUCT\' IN PRODUCT SETTINGS.'},
+  {id:'cw3-rejectconfirm', name:'Reject Confirm Access', meta:'System INI · 14 steps', models:['CW3S','CW3-1500L','CW3-6000M','CW3-12000H','CW3-60000','CW3-IQ4','X5-CW'], steps:[
+    'Login as <b>Service</b> on CW3 Screen.',
+    'Insert <b>USB</b> to Panel.',
+    'Navigate to <b>USB Symbol</b> and Stop the Conveyors.',
+    'Tick <b>System INI</b> and then press <span style="color:var(--info)">Backup</span>.',
+    'Remove USB from CW3 Panel.',
+    'Insert USB into Laptop.',
+    'Open <b>System INI</b> via Notepad, so you can visually see the settings better.',
+    'Look for the setting <span style="color:var(--alert)">(UseAccessLevelForRCTest;UINT;1.0)</span>',
+    'The 1.0 will need amending depending on the access level wanted <span style="color:var(--alert)">(1.0 = Operator, 2.0 = Supervisor)</span>',
+    'Click save once finished amending the setting.',
+    'Remove USB from laptop.',
+    'Insert USB back into CW3 Panel.',
+    'Navigate back to <b>USB Symbol</b>.',
+    'Tick <b>System INI</b> and then press <span style="color:var(--info)">Recall</span>.',
+  ], note:'VERSION 2.34.2.7 DOESN\'T HAVE THIS SETTING. YOU WILL NEED TO UPDATE SOFTWARE TO ENABLE OPERATOR USER CHANGE.'},
+  {id:'cw3-useraccounts', name:'User Accounts', meta:'System INI · 14 steps', models:['CW3S','CW3-1500L','CW3-6000M','CW3-12000H','CW3-60000','CW3-IQ4','X5-CW'], steps:[
+    'Login as <b>Service</b> on CW3 Screen.',
+    'Insert <b>USB</b> to Panel.',
+    'Navigate to <b>USB Symbol</b> and Stop the Conveyors.',
+    'Tick <b>System INI</b> and then press <span style="color:var(--info)">Backup</span>.',
+    'Remove USB from CW3 Panel.',
+    'Insert USB into Laptop.',
+    'Open <b>System INI</b> via Notepad, so you can visually see the settings better.',
+    'Look for the setting <span style="color:var(--alert)">(UserAccounts;BOOL;1.0)</span>',
+    'The 1.0 will need amending depending on the access level wanted <span style="color:var(--alert)">(0.0 = OFF, 1.0 = ON)</span>',
+    'Click save once finished amending the setting.',
+    'Remove USB from laptop.',
+    'Insert USB back into CW3 Panel.',
+    'Navigate back to <b>USB Symbol</b>.',
+    'Tick <b>System INI</b> and then press <span style="color:var(--info)">Recall</span>.',
+  ], note:'BY TURNING THIS SETTING ON, THIS WILL ALLOW YOU TO CREATE USERS PER PERSON RATHER THAN THE STANDARD 4 LOGINS.'},
 ];
 
 const FAULTS_SEED = [
@@ -854,7 +902,8 @@ function buildGuide(id){
   trackRecent({icon:'📋',title:g.name,cat:'Guide',screen:'guide-'+id});
   fab('🧮', ()=>go('calc-pec'));
   return `${trailHtml('Guide')}<div class="steps">${g.steps.map((s,i)=>`
-    <div class="step"><div class="step__num">${i+1}</div><div class="step__body"><div class="step__text">${s}</div></div></div>`).join('')}</div>`;
+    <div class="step"><div class="step__num">${i+1}</div><div class="step__body"><div class="step__text">${s}</div></div></div>`).join('')}</div>
+    ${g.note?`<div class="note note--star" style="margin-top:var(--sp-4)"><b>${g.note}</b></div>`:''}`;
 }
 function buildFault(id){
   const f=allFaults().find(x=>x.id===id);
