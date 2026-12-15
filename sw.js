@@ -1,5 +1,5 @@
 /* Loma Field Assistant — service worker (offline app shell) */
-const CACHE = 'loma-field-v15';
+const CACHE = 'loma-field-v16';
 const ASSETS = [
   './',
   'index.html',
@@ -25,13 +25,25 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(hit =>
-      hit || fetch(e.request).then(res => {
+  const isNav = e.request.mode === 'navigate' ||
+    e.request.url.endsWith('/index.html') || e.request.url.endsWith('/');
+  if (isNav) {
+    e.respondWith(
+      fetch(e.request).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         return res;
       }).catch(() => caches.match('index.html'))
-    )
-  );
+    );
+  } else {
+    e.respondWith(
+      caches.match(e.request).then(hit =>
+        hit || fetch(e.request).then(res => {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+          return res;
+        }).catch(() => caches.match('index.html'))
+      )
+    );
+  }
 });
