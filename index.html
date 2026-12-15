@@ -573,7 +573,7 @@ const SCREENS = {
     appbar(ctx.type.name, ctx.type.code==='MD'?'Pick a head':'Pick a model', true);
     const cards = ctx.type.models.map(m=>`
       <button class="modelcard" onclick="pickModel('${m.code}')">
-        <div class="well">${ctx.type.icon}</div>
+        <div class="well" style="font-size:calc(var(--well-size)*.32);font-weight:700;color:var(--accent)">${m.code.length>5?m.code.replace('-','- '):(m.code)}</div>
         <div class="modelcard__name">${m.name}</div>
         <div class="modelcard__code">${esc(m.desc)}</div></button>`).join('');
     return `${trailHtml()}<div class="models">${cards}</div>`;
