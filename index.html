@@ -278,6 +278,7 @@ const CALCS = [
         {label:'Frequency Range',value:row[3],unit:'KHz',work:`Adjustable range for this head size`}
       ];
     }},
+  {id:'iq4band', name:'IQ4 Frequency Bands', types:['MD'], bandLookup:true},
   {id:'thru', name:'Throughput', types:['CW','MD','XR'],
     fields:[{k:'bs',label:'Belt speed',unit:'m/min',v:30},{k:'p',label:'Pack pitch',unit:'mm',v:250}],
     compute:v=>[{label:'Pack rate',value:v.p? Math.round(v.bs*1000/v.p):0,unit:'packs/min',
@@ -705,10 +706,36 @@ function saveFault(){
   toast('Fault saved'); back();
 }
 
+const IQ4_BANDS = {
+  3: [35,75,121,200,234,357,625],
+  4: [37,77,126,203,250,366,652],
+  8: [46,85,146,214,306,484,789],
+};
+let activeBand=null;
+function buildBandLookup(){
+  setTimeout(()=>selectBand(4),0);
+  const bands=Object.keys(IQ4_BANDS).sort((a,b)=>a-b);
+  return `${trailHtml('Frequency Bands')}
+    <div class="note">Default frequency is 333 KHz. Each band changes the available frequencies. Select a band below.</div>
+    <div class="segment" id="bandSeg">${bands.map(b=>`<button class="segment__btn" id="band${b}" onclick="selectBand(${b})">${b}</button>`).join('')}</div>
+    <div id="bandFreqs"></div>`;
+}
+function selectBand(b){
+  activeBand=b;
+  document.querySelectorAll('#bandSeg .segment__btn').forEach(el=>el.setAttribute('aria-selected',el.id==='band'+b));
+  const freqs=IQ4_BANDS[b];
+  if(!freqs){document.getElementById('bandFreqs').innerHTML='<div class="empty">No data for band '+b+'</div>';return;}
+  document.getElementById('bandFreqs').innerHTML=`
+    <div class="group-label">Band ${b} — ${freqs.length} frequencies</div>
+    <div class="list">${freqs.map(f=>`<div class="row"><div class="well" style="font-size:calc(var(--well-size)*.36)">📡</div>
+      <div class="row__text"><div class="row__title">${f} KHz</div></div></div>`).join('')}</div>`;
+}
+
 function buildCalc(id){
   const c=CALCS.find(x=>x.id===id); appbar(c.name, ctx.model.name, true);
   trackRecent({icon:'🧮',title:c.name,cat:'Calculator',screen:'calc-'+id});
   if(c.pec) return buildPec();
+  if(c.bandLookup) return buildBandLookup();
   let html=trailHtml(c.name);
   html+=c.fields.map(fl=>`<label class="field"><span class="field__label">${fl.label}</span>
     <div class="control"><input type="number" inputmode="decimal" id="f_${fl.k}" value="${fl.v}" oninput="recalc('${id}')"><span class="control__unit">${fl.unit}</span></div></label>`).join('');
