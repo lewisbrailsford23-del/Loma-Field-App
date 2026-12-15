@@ -623,7 +623,7 @@ const SCREENS = {
     appbar(ctx.type.name, ctx.type.code==='MD'?'Pick a head':'Pick a model', true);
     const cards = ctx.type.models.map(m=>`
       <button class="modelcard" onclick="pickModel('${m.code}')">
-        <div class="well" style="font-size:calc(var(--well-size)*.32);font-weight:700;color:var(--accent)">${m.code.length>5?m.code.replace('-','- '):(m.code)}</div>
+        <div class="well" style="width:auto;height:auto;padding:4px 8px;font-size:var(--fs-sm);font-weight:700;color:var(--accent);border-radius:var(--r-sm);align-self:flex-start">${m.code}</div>
         <div class="modelcard__name">${m.name}</div>
         <div class="modelcard__code">${esc(m.desc)}</div></button>`).join('');
     return `${trailHtml()}<div class="models">${cards}</div>`;
@@ -829,16 +829,16 @@ function recalc(id){
     if(def||fiObj){
       h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`;
       if(def) h+=`<div class="result"><div class="result__label">Default Freq</div>
-        <div class="result__value" style="font-size:1.6rem">${def.value}<span class="result__unit">${def.unit}</span></div>
+        <div class="result__value">${def.value}<span class="result__unit">${def.unit}</span></div>
         <div class="result__work">Band 1</div></div>`;
       if(fiObj&&fiObj.fi>=0&&gapBand){
         const freq=IQ4_BANDS[gapBand][fiObj.fi];
-        h+=`<div class="result" style="border-left:3px solid var(--accent)"><div class="result__label">Band ${gapBand} Freq</div>
-          <div class="result__value" style="font-size:1.6rem">${freq}<span class="result__unit">KHz</span></div>
+        h+=`<div class="result"><div class="result__label">Band ${gapBand} Freq</div>
+          <div class="result__value">${freq}<span class="result__unit">KHz</span></div>
           <div class="result__work">${v.ap}mm · Band ${gapBand}</div></div>`;
       } else {
         h+=`<div class="result" style="opacity:.5"><div class="result__label">Band Freq</div>
-          <div class="result__value" style="font-size:1.6rem">—<span class="result__unit">KHz</span></div>
+          <div class="result__value">—<span class="result__unit">KHz</span></div>
           <div class="result__work">Select band above</div></div>`;
       }
       h+=`</div>`;
